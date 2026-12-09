@@ -1,0 +1,15 @@
+// Liveness/readiness for Docker, Caddy and (later) the AWS load balancer.
+import { Pool } from 'pg';
+
+const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
+
+export const dynamic = 'force-dynamic';
+
+export async function GET() {
+  try {
+    await pool.query('select 1');
+    return Response.json({ ok: true, db: 'up' });
+  } catch {
+    return Response.json({ ok: false, db: 'down' }, { status: 503 });
+  }
+}

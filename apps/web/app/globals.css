@@ -1,0 +1,77 @@
+/*
+ * Keyline design tokens: the ONLY place colours, radii, shadows and type are defined.
+ * shadcn/ui components read these variables, so every screen matches. Do not hard-code hex values in components.
+ */
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-poppins), system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger-soft: var(--danger-soft);
+  --color-violet: var(--violet);
+  --color-orange: var(--orange);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --shadow-card: 0 1px 2px rgb(59 10 87 / 0.05), 0 8px 24px rgb(59 10 87 / 0.06);
+  --shadow-lift: 0 1px 2px rgb(59 10 87 / 0.05), 0 20px 48px rgb(59 10 87 / 0.08);
+  --shadow-primary: 0 10px 24px rgb(209 0 111 / 0.22);
+}
+
+:root {
+  --background: #fbfaff;
+  --foreground: #14121f;
+  --card: #ffffff;
+  --primary: #d1006f;            /* magenta: ONE primary action per screen */
+  --primary-hover: #8a0050;
+  --primary-foreground: #ffffff;
+  --secondary: #f3efff;          /* lavender surfaces, selected states */
+  --muted: #f7f5fc;
+  --muted-foreground: #5c5870;   /* 4.5:1+ on white */
+  --accent: #efebf8;
+  --border: #e6e1f0;
+  --ring: #6d3ff2;               /* violet focus ring everywhere */
+  --violet: #6d3ff2;
+  --orange: #ff6b2c;
+  --destructive: #a3122e;
+  --danger-soft: #fdecef;
+  --success: #0b5e41;
+  --success-soft: #e8f7f0;
+  --warning: #8a4b00;
+  --warning-soft: #fff4e5;
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { -webkit-font-smoothing: antialiased; }
+  body { @apply bg-background text-foreground font-sans text-base; }
+  :focus-visible { @apply outline-3 outline-ring outline-offset-2; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}

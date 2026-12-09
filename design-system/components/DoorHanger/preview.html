@@ -1,0 +1,50 @@
+<!-- @dsCard group="Print" height=700 subtitle="3.5 × 8.5 in front, shown at 72 px per inch" -->
+<style>
+.dh-wrap{padding:24px;background:var(--surface-50);display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.dh{position:relative;width:252px;height:612px;background:var(--surface-0);border-radius:var(--radius-xl);box-shadow:var(--shadow-float);overflow:hidden;display:flex;flex-direction:column}
+.dh .hole{position:absolute;left:50%;top:29px;width:90px;height:90px;margin-left:-45px;border-radius:var(--radius-pill);background:var(--surface-50);box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.dh .slit{position:absolute;left:50%;top:0;width:2px;height:30px;margin-left:-1px;background:var(--line-strong)}
+.dh .body{padding:136px 20px 0;display:flex;flex-direction:column;gap:10px}
+.dh .brand{display:flex;align-items:center;gap:7px;font:600 14px var(--font-sans);color:var(--ink)}
+.dh h1{font:600 24px/28px var(--font-sans);letter-spacing:-.01em;margin:0;color:var(--ink)}
+.dh .agent{display:flex;gap:10px;align-items:center;margin-top:4px}
+.dh .agent .ph{width:42px;height:42px;border-radius:var(--radius-pill);flex:none}
+.dh .agent b{display:block;font:600 13px/17px var(--font-sans)}
+.dh .agent span{display:block;font:400 11px/15px var(--font-sans);color:var(--ink-muted)}
+.dh .scene{margin-top:auto;height:150px;position:relative;flex:none}
+.dh .qrbox{position:absolute;right:16px;bottom:58px;background:var(--surface-0);padding:6px;border-radius:var(--radius-sm);box-shadow:var(--shadow-card)}
+.dh .foot{background:var(--plum);color:var(--surface-0);padding:12px 20px 14px;font:500 12px/16px var(--font-sans)}
+.dh .foot small{display:block;font:400 9.5px/13px var(--font-sans);opacity:.85;margin-top:3px}
+.qr{width:72px;height:72px}
+.qr img,.qr canvas{width:72px!important;height:72px!important;display:block}
+</style>
+<div class="kl dh-wrap">
+  <div class="dh">
+    <span class="slit"></span><span class="hole"></span>
+    <div class="body">
+      <div class="brand"><span class="kl-orb" style="width:18px;box-shadow:none"></span>keyline</div>
+      <h1>What's your home <span class="kl-underline">worth today?</span></h1>
+      <p style="margin:0;font:400 12.5px/18px var(--font-sans);color:var(--ink-muted)">Get a free monthly report: your home's estimated value, equity and mortgage renewal timing.</p>
+      <div class="agent"><span class="ph kl-gradient"></span><div><b>Jordan Lee, REALTOR®</b><span>Sample Realty Inc., Brokerage<br>416-555-0142</span></div></div>
+    </div>
+    <div class="scene">
+      <svg viewBox="0 0 252 150" width="252" height="150" aria-hidden="true">
+        <ellipse cx="110" cy="138" rx="104" ry="10" fill="var(--surface-100)"/>
+        <circle cx="30" cy="104" r="24" fill="var(--surface-100)"/><circle cx="18" cy="118" r="16" fill="var(--line)"/>
+        <rect x="58" y="70" width="104" height="66" rx="4" fill="var(--surface-0)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        <path d="M50 74 110 32 170 74Z" fill="var(--plum)"/>
+        <rect x="134" y="38" width="12" height="22" rx="2" fill="var(--plum)"/>
+        <rect x="100" y="98" width="20" height="38" rx="10" fill="var(--magenta)"/>
+        <rect x="70" y="86" width="20" height="18" rx="3" fill="var(--orange-50)" stroke="var(--orange)" stroke-width="1.5"/>
+        <rect x="130" y="86" width="20" height="18" rx="3" fill="var(--orange-50)" stroke="var(--orange)" stroke-width="1.5"/>
+      </svg>
+      <div class="qrbox"><div class="qr" id="qr1" aria-label="QR code to the sample portal"></div></div>
+    </div>
+    <div class="foot">Scan for your free home report<small>Sample. Unsubscribe anytime. Not intended to solicit those already under contract.</small></div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>{
+  try { new QRCode(document.getElementById('qr1'), { text: 'https://keyline.example/q/sample', width: 144, height: 144, colorDark: '#14121f', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
+  catch (e) { document.getElementById('qr1').textContent = 'QR'; }
+}</script>

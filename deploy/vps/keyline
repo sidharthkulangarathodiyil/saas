@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Keyline server commands. Installed to /usr/local/bin/keyline by install.sh.
+set -euo pipefail
+KEYLINE_DIR=${KEYLINE_DIR:-/opt/keyline}
+[ -f "$KEYLINE_DIR/deploy/vps/docker-compose.yml" ] || KEYLINE_DIR=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
+cd "$KEYLINE_DIR/deploy/vps"
+set -a; . ./.env; set +a
+dc() { docker compose "$@"; }
+BACKUP_DIR=${BACKUP_DIR:-$KEYLINE_DIR/backups}
+
+offsite() { # offsite <rclone args...>  (S3-compatible, via the rclone image)
+  docker run --rm -v "$BACKUP_DIR:/backups" \
+    -e RCLONE_CONFIG_OFF_TYPE=s3 -e RCLONE_CONFIG_OFF_PROVIDER=Other \
+    -e RCLONE_CONFIG_OFF_ENDPOINT="$BACKUP_S3_ENDPOINT" \
+    -e RCLONE_CONFIG_OFF_ACCESS_KEY_ID="$BACKUP_S3_ACCESS_KEY" \
+    -e RCLONE_CONFIG_OFF_SECRET_ACCESS_KEY="$BACKUP_S3_SECRET_KEY" \
+    rclone/rclone:1 "$@"
+}
+
+case "${1:-help}" in
+  status)  dc ps; echo; dc exec -T web wget -qO- http://127.0.0.1:3000/api/health && echo ;;
+  logs)    shift; dc logs -f --tail 200 "$@" ;;
+  restart) dc up -d --force-recreate web worker caddy ;;
+  update)
+    git -C "$KEYLINE_DIR" pull --ff-only
+    "$0" backup
+    dc build --pull
+    dc up -d   # migrate runs first; web/worker wait for it
+    dc image prune -f >/dev/null
+    echo "Updated to $(git -C "$KEYLINE_DIR" rev-parse --short HEAD)" ;;
+  backup)
+    mkdir -p "$BACKUP_DIR"
+    f="keyline-$(date -u +%Y%m%dT%H%M%SZ).dump"
+    dc exec -T db pg_dump -U keyline_owner -d keyline -Fc > "$BACKUP_DIR/$f"
+    [ -s "$BACKUP_DIR/$f" ] || { echo "backup failed: empty file" >&2; exit 1; }
+    find "$BACKUP_DIR" -name 'keyline-*.dump' -mtime +"${BACKUP_KEEP_DAYS:-14}" -delete
+    if [ -n "${BACKUP_S3_BUCKET:-}" ]; then
+      offsite copy "/backups/$f" "off:$BACKUP_S3_BUCKET/db/"
+      echo "backup $f saved here and off-site"
+    else
+      echo "backup $f saved on this server only. Set BACKUP_S3_* in .env for off-site copies." >&2
+    fi ;;
+  restore)
+    f=${2:?usage: keyline restore <file.dump>}
+    [ -f "$f" ] || { [ -f "$BACKUP_DIR/$f" ] && f="$BACKUP_DIR/$f"; } || { echo "no such file: $f" >&2; exit 1; }
+    read -rp "This replaces ALL current data with $f. Type RESTORE to continue: " ok
+    [ "$ok" = RESTORE ] || exit 1
+    "$0" backup
+    dc stop web worker
+    dc exec -T db pg_restore -U keyline_owner -d keyline --clean --if-exists --no-owner < "$f"
+    dc up -d migrate web worker
+    echo "restored from $f" ;;
+  psql)    dc exec db psql -U keyline_owner -d keyline ;;
+  *) echo "usage: keyline status | logs [service] | restart | update | backup | restore <file> | psql" ;;
+esac

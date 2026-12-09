@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyline Radar Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for agents: precise, calm, trustworthy
+   IDEA a lab poster for one agent's client book: the renewal calendar ahead
+   PICTURE 24-month renewal timeline, each month split by who you may legally email today
+   COLOUR oxford blue band, white panels, magenta for the result; night #070f26
+   TYPE Red Hat Display + Red Hat Text
+   LAYOUT blue title band with upload on the right; figures row; full-width timeline; reach + data check side by side; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0b1f4b,#e8ecf7);--mute:light-dark(#4a5878,#a3aecb);--line:light-dark(#d9deea,#22305a);--panel:light-dark(#f4f6fb,#0d1a3c);--blue:#0b1f4b;--mag:#e0115f;--sky:light-dark(#9fb0d8,#3a4f8a);--sky2:light-dark(#c7d1ea,#26386a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select,input{font:inherit;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.top h1{font-size:clamp(32px,4.4vw,50px);text-wrap:balance}
+.top p{color:#c9d3ee;max-width:56ch;margin:14px 0 0}
+.lock{display:inline-block;margin-top:14px;font-weight:600;color:#fff;border-bottom:2px solid var(--mag)}
+#drop{border:2px dashed #5d73b3;border-radius:14px;padding:22px;background:#122a63;display:grid;gap:12px;transition:background .2s}
+#drop.over{background:#1b3a85}
+#drop strong{font-family:"Red Hat Display",sans-serif;font-size:20px}
+#drop small{color:#c9d3ee}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.pri{background:var(--mag);color:#fff}.pri:hover{background:#c40d52}
+.sec{background:transparent;color:#fff;border:1.5px solid #8ea0d6}.sec:hover{background:#1b3a85}
+#err{background:#ffe3ec;color:#7a0631;padding:10px 12px;border-radius:8px;margin:0}
+@media(max-width:760px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="wrap">
+  <div>
+    <h1>Who in your past-client list renews next, and who can you legally contact?</h1>
+    <p>Upload your past clients as a CSV. Keyline estimates each mortgage renewal from the closing date and checks Canada's anti-spam and do-not-call rules for every contact.</p>
+    <span class="lock">Your file is read in this browser. Nothing is uploaded.</span>
+  </div>
+  <div id="drop">
+    <strong>Drop your CSV here</strong>
+    <small>Needs at least a closing date. Email, phone, address and postal code make the consent check more useful.</small>
+    <div class="btns">
+      <label class="btn pri" for="file" style="display:inline-flex;align-items:center">Choose file<input id="file" type="file" accept=".csv,text/csv" hidden></label>
+      <button id="sample" class="btn sec" type="button">Reload sample</button>
+    </div>
+    <p id="err" hidden></p>
+  </div>
+</div></header>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:28px}
+.fg{border-top:3px solid var(--line);padding-top:10px}
+.fg.hot{border-color:var(--mag)}
+.fg b{display:block;font:700 clamp(34px,4.6vw,52px)/1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.fg.hot b{color:var(--mag)}
+.fg span{display:block;font-weight:600;margin-top:6px}
+.fg small{color:var(--mute)}
+#source{color:var(--mute);font-size:14px;margin:0 0 18px}
+@media(max-width:760px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main class="band"><div class="wrap">
+  <p id="source"></p>
+  <div class="figs">
+    <div class="fg hot"><b id="k12">0</b><span>Renew in the next 12 months</span><small id="k12s"></small></div>
+    <div class="fg"><b id="k24">0</b><span>Renew in the next 24 months</span><small>Estimated from closing dates</small></div>
+    <div class="fg"><b id="kmsg">0</b><span>You can email or text today</span><small id="kmsgs"></small></div>
+    <div class="fg"><b id="krec">0</b><span>Need consent first</span><small>Call where allowed, or postcard</small></div>
+  </div>
+
+<style>
+.chart h2{font-size:clamp(22px,2.6vw,30px);max-width:34ch;text-wrap:balance}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0 4px;color:var(--mute);font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#bars{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:4px;height:300px;align-items:end;margin-top:10px;padding-bottom:40px;position:relative}
+.col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.col .num{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;margin-bottom:3px}
+.stack{width:100%;display:flex;flex-direction:column;border-radius:4px 4px 0 0;overflow:hidden;min-height:0;transition:height .5s}
+.stack .o{background:var(--sky)}.stack .k{background:var(--mag)}
+.col:not(.near) .stack .o{background:var(--sky2)}.col:not(.near) .stack .k{background:color-mix(in srgb,var(--mag) 45%,var(--bg))}
+.ml{position:absolute;top:100%;margin-top:6px;font-size:13px;color:var(--mute);text-align:center;line-height:1.2}
+.ml b{display:block;color:var(--ink);font-weight:600}
+.cut{position:absolute;left:50%;top:0;bottom:40px;border-left:1.5px dashed var(--line)}
+@media(max-width:600px){#bars{gap:2px;height:240px}.ml.minor{visibility:hidden}.col .num{font-size:0}}
+</style>
+  <section class="chart">
+    <h2 id="finding"></h2>
+    <div class="legend"><span><i style="background:var(--mag)"></i>Can email or text today</span><span><i style="background:var(--sky)"></i>Needs a call or postcard first</span><span>Paler bars: 13 to 24 months out</span></div>
+    <div id="bars" aria-label="Renewals by month for the next 24 months"></div>
+  </section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:36px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.panel h2{font-size:21px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3em;gap:10px;align-items:center;padding:7px 0;font-size:15px}
+.track{height:14px;background:var(--bg);border-radius:7px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:7px}
+.track .k{background:var(--mag)}.track .b{background:#2c4aa8}.track .b2{background:var(--sky)}.track .o{background:#f2a3bf}.track .g{background:var(--line)}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:7px 0;border-bottom:1px solid var(--line)}
+td.r{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+#order{margin-top:12px}
+select{min-height:44px;width:100%;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr) 3em}.row .track{grid-column:1/-1;grid-row:2}}
+</style>
+  <div class="two">
+    <section class="panel">
+      <h2>How you can reach your 12-month renewals</h2>
+      <div id="reach"></div>
+      <p class="note">Email and text need consent under CASL: implied consent from a purchase lasts 2 years, and asking for consent by email counts as a message too. Calls to recent clients (18 months) are exempt from the National Do Not Call List; others need a list check. Addressed mail is outside both.</p>
+    </section>
+    <section class="panel">
+      <h2>Data check</h2>
+      <table><tbody id="checks"></tbody></table>
+      <label id="order" hidden><span class="note" style="display:block;margin:0 0 6px">Some dates could be day/month or month/day. Which does your file use?</span>
+        <select id="dayfirst"><option value="">Not sure: leave them out</option><option value="d">Day first (29/04/2022)</option><option value="m">Month first (04/29/2022)</option></select></label>
+    </section>
+  </div>
+
+<style>
+details{margin-top:28px;border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+#mapping{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px;margin-top:14px}
+.map span{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.gate{margin-top:28px;background:var(--blue);color:#fff;border-radius:16px;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.gate h2{font-size:clamp(22px,2.6vw,30px)}
+.gate p{color:#c9d3ee;margin:8px 0 0}
+.gate form{display:flex;flex-wrap:wrap;gap:10px}
+.gate input{flex:1 1 14em;min-height:44px;border-radius:10px;border:0;padding:10px 12px}
+#gmsg{flex-basis:100%;margin:0;color:#ffd0df;min-height:1.5em}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:22px;font-size:14px;color:var(--mute)}
+#copy{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+@media(max-width:760px){.gate{grid-template-columns:minmax(0,1fr)}}
+</style>
+  <details>
+    <summary>Columns used from your file</summary>
+    <div id="mapping"></div>
+  </details>
+
+  <section class="gate">
+    <div><h2>Get the names, home values and equity</h2>
+      <p>Your free account adds the call list with reasons, estimated values from recent nearby sales, equity ranges and consent recovery postcards.</p></div>
+    <form id="gate" novalidate><input id="gemail" type="email" placeholder="you@brokerage.ca" autocomplete="email" aria-label="Work email"><button class="btn pri" type="submit">Create free account</button><p id="gmsg" aria-live="polite"></p></form>
+  </section>
+
+  <div class="foot">
+    <span>Renewals assume 5-year terms from the closing date; your clients can confirm their dates later. Consent results are a guide, not legal advice.</span>
+    <button id="copy" class="btn" type="button">Copy summary</button>
+  </div>
+</div></main>
+<!--BUNDLE-->
+</body>
+</html>

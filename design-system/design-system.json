@@ -1,0 +1,25 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-04T06:52:55Z"
+  },
+  "title": "Keyline Design System",
+  "namespace": "Keyline",
+  "libraries": [],
+  "sections": {},
+  "groups": [],
+  "assetGroups": {},
+  "blobs": {},
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "lastChange": {
+    "by": "Claude",
+    "at": "2026-12-04T06:52:55Z",
+    "via": "Claude chat",
+    "note": "First version: white theme, Poppins, magenta-orange-violet gradient, orb assistant, app and print components."
+  }
+}

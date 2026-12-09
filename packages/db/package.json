@@ -1,0 +1,24 @@
+{
+  "name": "@keyline/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "pg": "^8",
+    "@keyline/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/pg": "^8",
+    "@types/node": "^22",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

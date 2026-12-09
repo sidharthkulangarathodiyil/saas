@@ -1,0 +1,151 @@
+# Keyline on a single VPS. Started and managed by install.sh and the `keyline` command.
+# Same images run on AWS later (ECS Fargate + RDS + ElastiCache); only this file is VPS-specific.
+name: keyline
+
+x-app-env: &app-env
+  NODE_ENV: production
+  APP_DOMAIN: ${APP_DOMAIN}
+  APP_BASE_URL: https://${APP_DOMAIN}
+  DATABASE_URL: postgres://keyline_app:${APP_DB_PASSWORD}@db:5432/keyline
+  REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+  AUTH_SECRET: ${AUTH_SECRET}
+  EMAIL_PROVIDER_API_KEY: ${EMAIL_PROVIDER_API_KEY:-}
+  SMS_PROVIDER_API_KEY: ${SMS_PROVIDER_API_KEY:-}
+  TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+  TWILIO_MESSAGING_SERVICE_SID: ${TWILIO_MESSAGING_SERVICE_SID:-}
+  REPORT_EMAIL_FROM_LOCAL: ${REPORT_EMAIL_FROM_LOCAL:-}
+  STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+  STRIPE_PRICE_SOLO: ${STRIPE_PRICE_SOLO:-}
+  STRIPE_PRICE_PRO: ${STRIPE_PRICE_PRO:-}
+  STRIPE_PRICE_TEAM_SEAT: ${STRIPE_PRICE_TEAM_SEAT:-}
+  GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+  LLM_API_KEY: ${LLM_API_KEY:-}
+  PROPTX_API_BASE: ${PROPTX_API_BASE:-}
+  PROPTX_VOW_TOKEN: ${PROPTX_VOW_TOKEN:-}
+  PROPTX_IDX_TOKEN: ${PROPTX_IDX_TOKEN:-}
+  CREA_DDF_CLIENT_ID: ${CREA_DDF_CLIENT_ID:-}
+  CREA_DDF_CLIENT_SECRET: ${CREA_DDF_CLIENT_SECRET:-}
+  SENTRY_DSN: ${SENTRY_DSN:-}
+  HOSTINGER_API_TOKEN: ${HOSTINGER_API_TOKEN:-}
+  HOSTINGER_VM_ID: ${HOSTINGER_VM_ID:-}
+  POSTMARK_MONTHLY_QUOTA: ${POSTMARK_MONTHLY_QUOTA:-}
+  ADMIN_DATABASE_URL: postgres://keyline_admin:${ADMIN_DB_PASSWORD}@db:5432/keyline
+  AUTH_EMAIL_FROM: ${AUTH_EMAIL_FROM:-}
+  NOTIFY_EMAIL_FROM: ${NOTIFY_EMAIL_FROM:-}
+  EMAIL_WEBHOOK_BASIC: ${EMAIL_WEBHOOK_BASIC:-}
+  REPORT_EMAIL_DOMAIN: ${REPORT_EMAIL_DOMAIN:-}
+  REPORT_EMAIL_STREAM: ${REPORT_EMAIL_STREAM:-}
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web: { condition: service_healthy }
+    networks: [edge]
+
+  web:
+    build: { context: ../.., dockerfile: apps/web/Dockerfile }
+    image: ${IMAGE_PREFIX:-keyline}/web:${KEYLINE_VERSION:-local}
+    restart: unless-stopped
+    environment: *app-env
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    networks: [edge, internal]
+    deploy: { resources: { limits: { memory: 1536m } } }
+
+  worker:
+    build: { context: ../.., dockerfile: apps/worker/Dockerfile }
+    image: ${IMAGE_PREFIX:-keyline}/worker:${KEYLINE_VERSION:-local}
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      DATABASE_URL: postgres://keyline_worker:${WORKER_DB_PASSWORD}@db:5432/keyline
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    networks: [internal, egress]
+    deploy: { resources: { limits: { memory: 1536m } } }
+
+  migrate:
+    image: postgis/postgis:16-3.4-alpine
+    restart: "no"
+    environment:
+      PGHOST: db
+      PGUSER: keyline_owner
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: keyline
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      WORKER_DB_PASSWORD: ${WORKER_DB_PASSWORD}
+      ADMIN_DB_PASSWORD: ${ADMIN_DB_PASSWORD}
+      KEYLINE_OWNER_EMAIL: ${KEYLINE_OWNER_EMAIL:-}
+    volumes:
+      - ../../packages/db/migrations:/migrations:ro
+      - ./scripts/migrate.sh:/migrate.sh:ro
+    entrypoint: ["sh", "/migrate.sh"]
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [internal]
+
+  db:
+    image: postgis/postgis:16-3.4-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: keyline
+      POSTGRES_USER: keyline_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    command: ["postgres", "-c", "shared_buffers=1GB", "-c", "effective_cache_size=3GB", "-c", "max_connections=100", "-c", "log_min_duration_statement=500"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keyline_owner -d keyline"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [internal]
+    shm_size: 256m
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    networks: [internal]
+
+  uptime:
+    image: louislam/uptime-kuma:1
+    restart: unless-stopped
+    profiles: [monitoring]
+    ports: ["127.0.0.1:3001:3001"]
+    volumes: [uptimedata:/app/data]
+    networks: [edge]
+
+networks:
+  edge: {}
+  internal: { internal: true }   # database and Redis are never reachable from the internet
+  egress: {}                     # worker needs outbound HTTPS (PropTx, Postmark, Twilio, Stripe)
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  caddy_data: {}
+  caddy_config: {}
+  uptimedata: {}

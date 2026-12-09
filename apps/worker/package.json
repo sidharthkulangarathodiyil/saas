@@ -1,0 +1,23 @@
+{
+  "name": "@keyline/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@keyline/core": "workspace:*",
+    "bullmq": "^5",
+    "ioredis": "^5",
+    "pg": "^8",
+    "tsx": "^4",
+    "@keyline/db": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "@types/pg": "^8",
+    "@types/node": "^22"
+  }
+}

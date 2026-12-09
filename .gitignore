@@ -1,0 +1,11 @@
+node_modules/
+.next/
+dist/
+.env
+.env.*
+!.env.example
+deploy/vps/.env
+backups/
+*.dump
+.DS_Store
+__pycache__/

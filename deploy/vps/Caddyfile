@@ -1,0 +1,38 @@
+# Keyline edge: HTTPS for keyline's own domain and for every agent/brokerage custom domain.
+{
+	email {$ACME_EMAIL}
+	# Certificates for custom domains are issued only if the app says the domain is active.
+	on_demand_tls {
+		ask http://web:3000/api/tls-check
+	}
+}
+
+(app) {
+	encode zstd gzip
+	# The certificate check is for Caddy only, never the public.
+	@internal path /api/tls-check*
+	respond @internal 404
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(self)"
+		-Server
+	}
+	reverse_proxy web:3000 {
+		health_uri /api/health
+		health_interval 15s
+	}
+}
+
+{$APP_DOMAIN}, www.{$APP_DOMAIN} {
+	import app
+}
+
+# Any other hostname = an agent or brokerage custom domain.
+https:// {
+	tls {
+		on_demand
+	}
+	import app
+}

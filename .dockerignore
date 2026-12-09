@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/.next
+**/.env
+**/.env.*
+!**/.env.example
+.git
+docs
+design-system
+packages/ml/**/__pycache__
+deploy/vps/data

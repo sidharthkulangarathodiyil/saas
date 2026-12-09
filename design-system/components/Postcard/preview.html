@@ -1,0 +1,53 @@
+<!-- @dsCard group="Print" height=340 width=820 subtitle="6 × 4 in, front and back, shown at 60 px per inch" -->
+<style>
+.pc-wrap{padding:24px;background:var(--surface-50);display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.pc{width:360px;height:240px;border-radius:var(--radius-lg);box-shadow:var(--shadow-float);overflow:hidden;position:relative;background:var(--surface-0)}
+.pc-front{display:grid;grid-template-columns:1fr 150px}
+.pc-front .txt{padding:20px 0 18px 20px;display:flex;flex-direction:column;gap:8px}
+.pc-front h2{font:600 21px/25px var(--font-sans);letter-spacing:-.01em;margin:0;color:var(--ink)}
+.pc-front .art{position:relative}
+.pc-back{display:grid;grid-template-columns:1fr 1fr}
+.pc-back .msg{padding:18px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:8px;font:400 11px/16px var(--font-sans);color:var(--ink)}
+.pc-back .addr{padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+.pc-back .stamp{align-self:flex-end;width:46px;height:54px;border:1.5px dashed var(--line-strong);border-radius:6px;font:500 8px var(--font-sans);color:var(--ink-muted);display:grid;place-items:center;text-align:center}
+.pc-back .lines div{height:1px;background:var(--line-strong);margin-top:16px}
+.qr2{width:64px;height:64px}.qr2 img,.qr2 canvas{width:64px!important;height:64px!important;display:block}
+</style>
+<div class="kl pc-wrap">
+  <div class="pc pc-front">
+    <div class="txt">
+      <div style="display:flex;align-items:center;gap:6px;font:600 12px var(--font-sans)"><span class="kl-orb" style="width:14px;box-shadow:none"></span>keyline</div>
+      <h2>Your mortgage renewal is <span class="kl-underline">coming up</span></h2>
+      <p style="margin:0;font:400 11px/16px var(--font-sans);color:var(--ink-muted)">See your home's value, equity and options before you renew. Free, monthly, no pressure.</p>
+      <div style="margin-top:auto;font:600 11px var(--font-sans);color:var(--magenta-strong)">Scan the back to get yours</div>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 150 240" width="150" height="240" aria-hidden="true">
+        <rect x="0" y="0" width="150" height="240" fill="var(--surface-50)"/>
+        <circle cx="96" cy="70" r="46" fill="var(--magenta)"/>
+        <circle cx="72" cy="92" r="30" fill="var(--orange)" opacity=".85"/>
+        <circle cx="120" cy="46" r="22" fill="var(--violet)" opacity=".85"/>
+        <ellipse cx="78" cy="214" rx="64" ry="8" fill="var(--surface-100)"/>
+        <rect x="30" y="150" width="96" height="62" rx="4" fill="var(--surface-0)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        <path d="M22 154 78 114 134 154Z" fill="var(--plum)"/>
+        <rect x="68" y="176" width="20" height="36" rx="10" fill="var(--magenta)"/>
+        <rect x="40" y="164" width="18" height="16" rx="3" fill="var(--orange-50)" stroke="var(--orange)" stroke-width="1.5"/>
+        <rect x="98" y="164" width="18" height="16" rx="3" fill="var(--orange-50)" stroke="var(--orange)" stroke-width="1.5"/>
+      </svg>
+    </div>
+  </div>
+  <div class="pc pc-back">
+    <div class="msg">
+      <b style="font:600 12px var(--font-sans)">Hi neighbour,</b>
+      <span>Many homeowners near you renew their mortgage in the next year. Scan to get a free monthly report with your estimated value and renewal timing.</span>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:auto"><div class="qr2" id="qr2"></div><span style="font:500 10px/14px var(--font-sans)">Jordan Lee, REALTOR®<br><span style="color:var(--ink-muted)">Sample Realty Inc., Brokerage<br>416-555-0142</span></span></div>
+      <span style="font-size:8.5px;line-height:12px;color:var(--ink-muted)">Sample. You choose what we send; unsubscribe anytime.</span>
+    </div>
+    <div class="addr"><div class="stamp">Postage<br>paid</div><div class="lines"><div></div><div></div><div></div></div></div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>{
+  try { new QRCode(document.getElementById('qr2'), { text: 'https://keyline.example/q/sample', width: 128, height: 128, colorDark: '#14121f', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
+  catch (e) { document.getElementById('qr2').textContent = 'QR'; }
+}</script>
