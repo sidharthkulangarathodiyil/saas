@@ -1,5 +1,7 @@
 'use client';
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
+import { toast } from 'sonner';
+import { Orb } from '@/components/keyline/orb';
 import { saveAfterCall, type AfterCallState } from './actions';
 
 const OUTCOMES = [
@@ -11,7 +13,8 @@ export function AfterCall({ contactId, firstName, phone, open }: { contactId: st
   const [shown, setShown] = useState(open);
   const [outcome, setOutcome] = useState<string>('');
   const [state, action, pending] = useActionState<AfterCallState, FormData>(saveAfterCall, {});
-  if (state.ok) return <p role="status" style={{ margin: 0, color: '#0b5e41' }}>Saved ✓</p>;
+  useEffect(() => { if (state.ok) toast.success('Call saved', { description: 'Today is updated.' }); }, [state.ok]);
+  if (state.ok) return <p role="status" className="flex items-center gap-3 text-success"><Orb size={28} mood="happy" />Saved ✓</p>;
   return (
     <section style={{ background: '#fff', borderRadius: 24, padding: 24, display: 'grid', gap: 12, boxShadow: '0 8px 24px rgba(59,10,87,.06)' }}>
       {phone ? <a href={`tel:${phone}`} onClick={() => setShown(true)} style={{ minHeight: 52, borderRadius: 16, background: '#d1006f', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', fontWeight: 500 }}>Call {firstName}</a> : null}

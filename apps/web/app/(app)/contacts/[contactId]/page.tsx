@@ -10,6 +10,8 @@ import { Home, ShieldCheck, History } from 'lucide-react';
 import { Page } from '@/components/keyline/page';
 import { Card, CardHeader, CardTitle, CardContent, CardRow } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { MoneyRange, RangeBar, Reveal } from '@/components/keyline/motion';
+import { Orb } from '@/components/keyline/orb';
 import { InboxPassButton } from './inbox-pass/button';
 import { HomeSoldSheet } from './home-sold';
 import { pendingSold } from './home-sold-query';
@@ -70,15 +72,16 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
             <div>{h.unit ? `${h.unit}-` : ''}{h.address_line}, {h.city}</div>
             <div className="text-[15px] text-muted-foreground">{[h.property_type?.replace('_apt', ''), h.beds && `${h.beds} bd`, h.baths && `${Number(h.baths)} ba`, h.sqft && `${h.sqft.toLocaleString('en-CA')} sq ft`].filter(Boolean).join(' · ')}</div>
             {h.mid && h.low && h.high ? (<>
-              <div className="mt-2 text-[30px] font-semibold tracking-tight">{money(Number(h.low))} – {money(Number(h.high))}</div>
+              <MoneyRange low={Number(h.low)} high={Number(h.high)} className="mt-2 block text-[30px] font-semibold tracking-tight tabular-nums" />
+              <RangeBar low={Number(h.low)} mid={Number(h.mid)} high={Number(h.high)} />
               <p className="text-[15px] text-muted-foreground">Most likely about {money(Number(h.mid))}. Based on {h.comps ?? 'several'} similar homes sold nearby, as of {h.as_of}.</p>
             </>) : <p className="text-[15px] text-muted-foreground">No value yet. We'll ask {data.c.first_name ?? 'them'} 3 quick questions to get one.</p>}
             {h.purchase_price && h.closing_date ? <p className="text-[15px] text-muted-foreground">Bought {h.closing_date.slice(0, 4)} for {money(Number(h.purchase_price))}</p> : null}
-          </>) : <p className="text-muted-foreground">Finding their home…</p>}
+          </>) : <p className="flex items-center gap-3 text-muted-foreground"><Orb size={28} mood="thinking" />Finding their home…</p>}
         </CardContent>
       </Card>
 
-      <Card>
+      <Reveal><Card>
         <CardHeader><CardTitle className="flex items-center gap-2"><ShieldCheck className="size-5 text-violet" />Permission</CardTitle></CardHeader>
         <CardContent className="grid gap-3">
           <div className="flex flex-wrap gap-2">
@@ -90,18 +93,18 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
           <details><summary className="cursor-pointer text-[15px] font-medium text-violet">Why?</summary><p className="mt-1 text-[15px] text-muted-foreground">{email.reason}</p></details>
           <InboxPassButton contactId={contactId} firstName={data.c.first_name ?? 'them'} />
         </CardContent>
-      </Card>
+      </Card></Reveal>
 
       <AfterCall contactId={contactId} firstName={data.c.first_name ?? 'them'} phone={data.c.mobile_e164} open={doAction === 'call'} />
 
-      <Card>
+      <Reveal><Card>
         <CardHeader><CardTitle className="flex items-center gap-2"><History className="size-5 text-violet" />Story</CardTitle></CardHeader>
         <CardContent>
           {data.story.length ? data.story.map((s, i) => (
             <CardRow key={i} className="justify-start gap-4"><span className="w-24 shrink-0 text-sm text-muted-foreground">{s.at.slice(0, 10)}</span><span>{s.text}</span></CardRow>
           )) : <p className="text-muted-foreground">Nothing yet.</p>}
         </CardContent>
-      </Card>
+      </Card></Reveal>
     </Page>
   );
 }

@@ -10,6 +10,7 @@ import { Page, Empty } from '@/components/keyline/page';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Stagger, Reveal } from '@/components/keyline/motion';
 
 interface Row {
   id: string; first_name: string | null; last_name: string | null;
@@ -70,7 +71,7 @@ export default async function TodayPage() {
         </a>) : null}
       {focus.length === 0 ? (
         <Empty title="You're all caught up" line="Nobody needs you right now. Keyline is watching your homes and will tell you when something changes." />
-      ) : focus.map((f, i) => (
+      ) : <Stagger className="grid gap-5">{focus.map((f, i) => (
         <Card key={f.contactId} className="grid gap-4 p-6">
           <div className="flex items-center justify-between">
             <span className="text-[13px] font-medium text-muted-foreground">{i + 1} of {focus.length}</span>
@@ -90,8 +91,8 @@ export default async function TodayPage() {
             <Button asChild variant="secondary" size="lg"><a href={`/contacts/${f.contactId}`}>Open profile</a></Button>
           </div>
         </Card>
-      ))}
-      {moreWaiting ? <p className="text-muted-foreground">{moreWaiting} more after these.</p> : null}
+      ))}</Stagger>}
+      {moreWaiting ? <Reveal delay={0.4}><p className="text-muted-foreground">{moreWaiting} more after these.</p></Reveal> : null}
     </Page>
   );
 }
