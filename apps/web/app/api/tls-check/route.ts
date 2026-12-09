@@ -9,6 +9,9 @@ const HOST_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
+  // Only Caddy (inside Docker) should call this; external callers are blocked by the Caddyfile too.
+  const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0]!.trim();
+  if (ip) return new Response('not found', { status: 404 });
   const domain = (new URL(req.url).searchParams.get('domain') ?? '').toLowerCase();
   if (!HOST_RE.test(domain) || domain.length > 253) return new Response('bad domain', { status: 400 });
   const base = (process.env.APP_DOMAIN ?? '').toLowerCase();

@@ -5,9 +5,12 @@ import { verifyUnsubToken } from '@keyline/core';
  */
 import { applyUnsubscribe } from '@/lib/unsubscribe';
 
+import { rateLimit, tooMany } from '@/lib/rate-limit';
+
 export const dynamic = 'force-dynamic';
 
 export async function GET(_req: Request, { params }: { params: Promise<{ token: string }> }) {
+  if (!(await rateLimit('unsub', 60))) return tooMany();
   // Show a one-tap confirm, don't unsubscribe on GET: Outlook Safe Links and corporate scanners
   // pre-open every link in an email, which would silently unsubscribe real people.
   const { token } = await params;
@@ -23,6 +26,7 @@ button{min-height:56px;border:0;border-radius:16px;background:#d1006f;color:#fff
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ token: string }> }) {
+  if (!(await rateLimit('unsub-post', 30))) return tooMany();
   const { token } = await params;
   const form = await req.formData().catch(() => null);
   const fromButton = form?.get('confirm') === '1';

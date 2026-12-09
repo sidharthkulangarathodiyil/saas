@@ -1,5 +1,9 @@
 /** Next.js hook: every server-side error (pages, actions, route handlers) lands in the admin Errors page. */
-export async function register() {}
+export async function register() {
+  if (process.env.NEXT_RUNTIME !== 'nodejs') return;
+  const { checkEnv } = await import('./lib/env');
+  checkEnv(); // throws in production if required settings are missing or unsafe
+}
 
 export async function onRequestError(
   err: unknown,

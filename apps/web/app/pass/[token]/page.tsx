@@ -9,6 +9,8 @@ const WORDING = (agent: string, brokerage: string | null) =>
 
 async function confirm(form: FormData) {
   'use server';
+  const { rateLimit } = await import('@/lib/rate-limit');
+  if (!(await rateLimit('pass', 10))) throw new Error('Too many attempts. Please wait a minute.');
   const token = String(form.get('token'));
   const p = (await getPool().query<{ id: string; org_id: string; contact_id: string; agent_name: string; brokerage: string | null }>('select * from inbox_pass_by_token($1)', [hash(token)])).rows[0];
   if (!p) redirect(`/pass/${token}`);
