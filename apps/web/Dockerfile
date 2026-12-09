@@ -9,14 +9,20 @@ COPY pnpm-workspace.yaml package.json tsconfig.base.json ./
 COPY pnpm-lock.yaml* ./
 COPY apps/web/package.json apps/web/
 COPY packages/core/package.json packages/core/
+COPY packages/db/package.json packages/db/
 RUN if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile --filter @keyline/web...; \
     else pnpm install --filter @keyline/web...; fi
 
 FROM deps AS build
 COPY packages/core packages/core
+COPY packages/db packages/db
 COPY apps/web apps/web
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN pnpm --filter @keyline/core build && pnpm --filter @keyline/web build
+# Placeholders so `next build` can evaluate server modules that read env at import time.
+ENV DATABASE_URL=postgres://build:build@127.0.0.1:5432/build \
+    AUTH_SECRET=build-time-secret-not-used-in-production \
+    APP_BASE_URL=http://localhost:3000
+RUN pnpm --filter @keyline/core build && pnpm --filter @keyline/db build && pnpm --filter @keyline/web build
 
 FROM node:22-alpine AS run
 WORKDIR /app

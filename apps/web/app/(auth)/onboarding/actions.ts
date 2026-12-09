@@ -52,6 +52,12 @@ export async function createSoloAccount(_prev: OnboardingState, form: FormData):
       [orgId, session.user.id, v.handle],
     );
     await client.query("select set_config('app.org_id', $1, true)", [orgId]);
+    // Everyone starts on the free plan; Stripe's webhook upgrades this row (0001 + 0017).
+    await client.query(
+      `insert into subscriptions (org_id, plan, status, home_limit, seats) values ($1, 'free', 'active', 25, 1)
+       on conflict (org_id) do nothing`,
+      [orgId],
+    );
     await client.query('insert into auto_report_settings (org_id, user_id) values ($1, $2)', [orgId, session.user.id]);
     await client.query(
       `insert into audit_log (org_id, actor_user_id, action, target) values ($1, $2, 'account.created', $3)`,

@@ -1,1 +1,6 @@
-// Stripe customer portal (CAD, GST/HST via Stripe Tax).
+import { redirect } from 'next/navigation';
+
+/** Billing lives under Me. */
+export default function BillingRedirect() {
+  redirect('/me/billing');
+}

@@ -13,6 +13,21 @@ create table if not exists schema_migrations (
 );
 SQL
 
+# keyline_app must exist before migrations that REVOKE from it (e.g. 0019).
+# keyline_worker is created in 0009 with BYPASSRLS — do not create it here.
+psql -v ON_ERROR_STOP=1 -q -v app_pw="$APP_DB_PASSWORD" <<'SQL'
+\o /dev/null
+select set_config('keyline.app_pw', :'app_pw', false);
+\o
+do $$
+begin
+  if not exists (select 1 from pg_roles where rolname = 'keyline_app') then
+    execute format('create role keyline_app login password %L nosuperuser nocreatedb nocreaterole nobypassrls',
+                   current_setting('keyline.app_pw'));
+  end if;
+end $$;
+SQL
+
 for f in $(ls /migrations/*.sql | sort); do
   v=$(basename "$f")
   done_already=$(psql -tAq -c "select 1 from schema_migrations where version = '$v'")

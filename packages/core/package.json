@@ -12,6 +12,7 @@
     "test": "tsx --test test/*.test.ts"
   },
   "devDependencies": {
+    "@types/node": "^22",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0"
   }

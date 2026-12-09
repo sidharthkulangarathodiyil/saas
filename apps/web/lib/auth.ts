@@ -13,10 +13,14 @@ import { randomUUID } from 'node:crypto';
 import { getPool } from '@keyline/db';
 import { sendAuthEmail } from './mail';
 
+const appOrigin = process.env.APP_BASE_URL?.replace(/\/$/, '') || '';
+const wwwOrigin = process.env.APP_DOMAIN ? `https://www.${process.env.APP_DOMAIN}` : '';
+
 export const auth = betterAuth({
   appName: 'Keyline',
   baseURL: process.env.APP_BASE_URL,
   secret: process.env.AUTH_SECRET,
+  trustedOrigins: [appOrigin, wwwOrigin].filter(Boolean),
   database: getPool(),
   user: { modelName: 'auth_user' },
   session: {
@@ -29,6 +33,7 @@ export const auth = betterAuth({
   advanced: {
     database: { generateId: () => randomUUID() },   // same id as our users row
     useSecureCookies: process.env.NODE_ENV === 'production',
+    trustedProxyHeaders: true, // LiteSpeed terminates TLS; trust X-Forwarded-Host/Proto
   },
   emailAndPassword: {
     enabled: true,

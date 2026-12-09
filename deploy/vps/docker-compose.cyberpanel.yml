@@ -1,0 +1,14 @@
+# Coexist with CyberPanel/OpenLiteSpeed on the same VPS.
+# LiteSpeed terminates TLS on 80/443 and reverse-proxies to web:3020.
+# Usage (from deploy/vps):
+#   docker compose -f docker-compose.yml -f docker-compose.cyberpanel.yml up -d
+services:
+  caddy:
+    profiles: ["unused-caddy"]
+
+  web:
+    ports:
+      - "127.0.0.1:3020:3000"
+
+  # Host already runs mail/CRM Redis and Postgres; Keyline keeps its own containers
+  # on the internal Docker network only (no host ports published).
