@@ -19,13 +19,16 @@ function withCleanProxyHeaders(req: NextRequest): Headers {
     const value = headers.get(key);
     if (value?.includes(',')) headers.set(key, value.split(',')[0]!.trim());
   }
-  // Prefer the configured public host when the proxy sends junk.
+  // Fall back to the configured domain only when the proxy sent no usable host.
+  // Never overwrite a real host: agent/brokerage custom domains (homes.agent.ca) depend on it.
   const domain = process.env.APP_DOMAIN?.trim();
-  if (domain) {
+  const host = headers.get('x-forwarded-host') ?? headers.get('host') ?? '';
+  const valid = /^[a-z0-9.-]+(:\d+)?$/i.test(host) && !/^(localhost|127\.|0\.0\.0\.0|\[?::1)/.test(host);
+  if (domain && !valid) {
     headers.set('host', domain);
     headers.set('x-forwarded-host', domain);
-    if (!headers.get('x-forwarded-proto')) headers.set('x-forwarded-proto', 'https');
   }
+  if (!headers.get('x-forwarded-proto')) headers.set('x-forwarded-proto', 'https');
   return headers;
 }
 
