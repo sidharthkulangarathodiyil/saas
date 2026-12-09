@@ -34,6 +34,11 @@ export async function requireActor(): Promise<Actor> {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect('/sign-in');
   const actor = await getActor();
-  if (!actor) redirect('/onboarding');
+  if (!actor) redirect((await isStaff(session.user.id)) ? '/admin' : '/onboarding');
   return actor;
+}
+
+/** Keyline staff (platform_admins). Staff with no brokerage of their own belong in /admin, not onboarding. */
+export async function isStaff(userId: string): Promise<boolean> {
+  return !!(await getPool().query<{ r: string | null }>('select is_platform_admin($1) as r', [userId])).rows[0]?.r;
 }
