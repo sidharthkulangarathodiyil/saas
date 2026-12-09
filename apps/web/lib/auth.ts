@@ -46,7 +46,14 @@ export const auth = betterAuth({
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => sendAuthEmail(user.email, 'verify', url),
   },
-  rateLimit: { enabled: true, window: 60, max: 20 },
+  rateLimit: {
+    enabled: true, window: 60, max: 20,
+    customRules: {
+      '/sign-in/magic-link': { window: 300, max: 5 },   // stops email-bombing someone's inbox
+      '/two-factor/verify-totp': { window: 300, max: 5 }, // stops guessing 6-digit codes
+      '/two-factor/verify-backup-code': { window: 300, max: 5 },
+    },
+  },
   databaseHooks: {
     user: {
       create: {

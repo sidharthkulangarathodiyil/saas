@@ -16,7 +16,7 @@ function authorized(req: Request): boolean {
 
 export async function POST(req: Request) {
   if (!authorized(req)) return new Response('unauthorized', { status: 401 });
-  const e = (await req.json()) as { RecordType?: string; Type?: string; MessageID?: string };
+  const e = (await req.json().catch(() => ({}))) as { RecordType?: string; Type?: string; MessageID?: string };
   const isComplaint = e.RecordType === 'SpamComplaint';
   const isHardBounce = e.RecordType === 'Bounce' && (e.Type === 'HardBounce' || e.Type === 'BadEmailAddress');
   if (!isComplaint && !isHardBounce || !e.MessageID) return new Response('ignored');
