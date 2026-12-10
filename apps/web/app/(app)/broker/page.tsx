@@ -17,12 +17,12 @@ export default async function BrokerHome() {
     ['Emails, last 30 days', sent.toLocaleString('en-CA'), `${rate.toFixed(2)}% spam reports`], ['Homeowners signed in', k.homeowners, ''],
   ];
   return (
-    <main style={S.main}>
+    <main className={S.main}>
       <BrokerNav />
-      <h1 style={S.h1}>Your brokerage</h1>
-      <p style={S.sub}>{Number(k.waiting) ? `${k.waiting} board agreements are waiting for your approval in PropTx.` : 'Nothing needs you right now.'}{Number(k.paused) ? ` ${k.paused} agent's emails are paused.` : ''}</p>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14 }}>
-        {tiles.map(([t, v, s]) => <div key={t} style={{ ...S.card, padding: 20 }}><div style={{ color: '#5c5870', fontSize: 14 }}>{t}</div><div style={{ fontSize: 30, fontWeight: 600 }}>{v}</div><div style={{ color: '#5c5870', fontSize: 13 }}>{s}</div></div>)}
+      <h1 className={S.h1}>Your brokerage</h1>
+      <p className={S.sub}>{Number(k.waiting) ? `${k.waiting} board agreements are waiting for your approval in PropTx.` : 'Nothing needs you right now.'}{Number(k.paused) ? ` ${k.paused} agent's emails are paused.` : ''}</p>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {tiles.map(([t, v, s]) => <div key={t} className="rounded-xl bg-card p-5 shadow-card"><div className="text-sm text-muted-foreground">{t}</div><div className="mt-1 text-[30px] font-semibold tracking-tight">{v}</div><div className="text-[13px] text-muted-foreground">{s}</div></div>)}
       </div>
     </main>
   );

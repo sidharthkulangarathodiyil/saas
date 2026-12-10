@@ -2,6 +2,8 @@ import { revalidatePath } from 'next/cache';
 import { applyNextStep, type NextStep } from '@keyline/core';
 import { withOrg } from '@keyline/db';
 import { requireActor } from '@/lib/session';
+import { Home } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 async function decide(form: FormData) {
   'use server';
@@ -23,10 +25,15 @@ async function decide(form: FormData) {
 export function HomeSoldSheet({ eventId, firstName, price }: { eventId: string; firstName: string; price: string | null }) {
   const opts: [NextStep, string][] = [['moved', 'They moved: add their new home'], ['buyer', "They're looking to buy"], ['other_agent', 'They used another agent'], ['stop', 'Stop for now']];
   return (
-    <form action={decide} style={{ background: '#fff4e5', borderRadius: 20, padding: 20, display: 'grid', gap: 10 }}>
+    <form action={decide} className="grid gap-3 rounded-xl bg-warning-soft p-5">
       <input type="hidden" name="id" value={eventId} />
-      <strong>{firstName}'s home sold{price ? ` for $${Math.round(Number(price)).toLocaleString('en-CA')}` : ''}. What's next?</strong>
-      <span style={{ color: '#5c5870', fontSize: 14 }}>Their home report is paused until you choose.</span>
-      {opts.map(([v, l]) => <button key={v} name="step" value={v} style={{ minHeight: 46, borderRadius: 14, border: '1.5px solid #e6e1f0', background: '#fff', textAlign: 'left', padding: '0 14px', cursor: 'pointer' }}>{l}</button>)}
+      <div className="flex items-start gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card shadow-card"><Home className="size-5 text-orange" /></span>
+        <div><strong className="block">{firstName}'s home sold{price ? ` for $${Math.round(Number(price)).toLocaleString('en-CA')}` : ''}. What's next?</strong>
+          <span className="text-sm text-muted-foreground">Their home report is paused until you choose.</span></div>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {opts.map(([v, l]) => <Button key={v} name="step" value={v} className="h-auto min-h-12 justify-start whitespace-normal py-3 text-left">{l}</Button>)}
+      </div>
     </form>);
 }

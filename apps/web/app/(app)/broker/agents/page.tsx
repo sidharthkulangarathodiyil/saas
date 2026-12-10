@@ -1,4 +1,5 @@
 import { withOrg } from '@keyline/db';
+import { buttonVariants } from '@/components/ui/button';
 import { requireBroker, S, BrokerNav } from '@/lib/broker';
 
 export default async function BrokerAgents() {
@@ -12,17 +13,17 @@ export default async function BrokerAgents() {
      where m.org_id = $1 order by u.full_name`, [a.orgId])).rows);
   const label: Record<string, string> = { approved: 'Connected', waiting_broker: 'Waiting for you', declined: 'Declined', expired: 'Expired', not_started: 'Not started' };
   return (
-    <main style={S.main}>
+    <main className={S.main}>
       <BrokerNav />
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-        <div><h1 style={S.h1}>Agents</h1><p style={S.sub}>{rows.length} people</p></div>
-        <a href="/me/team" style={{ minHeight: 52, padding: '0 22px', borderRadius: 16, background: '#d1006f', color: '#fff', display: 'inline-flex', alignItems: 'center', textDecoration: 'none', fontWeight: 500 }}>Invite agents</a>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div><h1 className={S.h1}>Agents</h1><p className={S.sub}>{rows.length} people</p></div>
+        <a href="/me/team" className={buttonVariants({ variant: 'primary' })}>Invite agents</a>
       </header>
-      <section style={S.card}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead><tr>{['Agent', 'Office', 'Role', 'Board data', 'People', 'Last active'].map((h) => <th key={h} style={S.th}>{h}</th>)}</tr></thead>
-          <tbody>{rows.map((r, i) => <tr key={i}><td style={S.td}>{r.name}</td><td style={S.td}>{r.office ?? '—'}</td><td style={S.td}>{r.role.replace('_', ' ')}</td>
-            <td style={S.td}>{label[r.data ?? 'not_started'] ?? r.data}</td><td style={S.td}>{r.homes}</td><td style={S.td}>{r.last ?? '—'}</td></tr>)}</tbody>
+      <section className={S.card}>
+        <table className="w-full border-collapse">
+          <thead><tr>{['Agent', 'Office', 'Role', 'Board data', 'People', 'Last active'].map((h) => <th key={h} className={S.th}>{h}</th>)}</tr></thead>
+          <tbody>{rows.map((r, i) => <tr key={i}><td className={S.td}>{r.name}</td><td className={S.td}>{r.office ?? '—'}</td><td className={S.td}>{r.role.replace('_', ' ')}</td>
+            <td className={S.td}>{label[r.data ?? 'not_started'] ?? r.data}</td><td className={S.td}>{r.homes}</td><td className={S.td}>{r.last ?? '—'}</td></tr>)}</tbody>
         </table>
       </section>
     </main>

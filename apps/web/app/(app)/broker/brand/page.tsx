@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { buttonVariants } from '@/components/ui/button';
 import { z } from 'zod';
 import { withOrg } from '@keyline/db';
 import { requireBroker, S, BrokerNav } from '@/lib/broker';
@@ -26,23 +27,23 @@ export default async function BrokerBrand({ searchParams }: { searchParams: Prom
   const { saved, e } = await searchParams;
   const o = await withOrg(a.orgId, async (tx) => (await tx.query<{ brokerage_name: string | null; mailing_address: string; brand_color: string | null; agents_can_add_photo: boolean; agents_can_change_color: boolean }>(
     'select brokerage_name, mailing_address, brand_color, agents_can_add_photo, agents_can_change_color from organizations where id = $1', [a.orgId])).rows[0]!);
-  const input = { font: '400 16px Poppins, sans-serif', padding: '14px 16px', borderRadius: 14, border: '1.5px solid #e6e1f0' } as const;
-  const lab = { display: 'grid', gap: 6, fontSize: 14, fontWeight: 500 } as const;
   return (
-    <main style={S.main}>
+    <main className={S.main}>
       <BrokerNav />
-      <h1 style={S.h1}>Brand</h1>
-      <p style={S.sub}>Set it once. Every agent's emails, reports, website and print use it.</p>
-      <form action={save} style={{ ...S.card, padding: 24, display: 'grid', gap: 16, maxWidth: 560 }}>
-        <label style={lab}>Registered brokerage name (shown exactly like this)<input name="brokerageName" defaultValue={o.brokerage_name ?? ''} required style={input} /></label>
-        <label style={lab}>Mailing address (bottom of every email)<input name="mailingAddress" defaultValue={o.mailing_address} required style={input} /></label>
-        <label style={lab}>Brand colour<input type="color" name="color" defaultValue={o.brand_color ?? '#1b2a4a'} style={{ width: 80, height: 44, border: 0 }} /></label>
-        <label style={{ display: 'flex', gap: 10 }}><input type="checkbox" name="canPhoto" defaultChecked={o.agents_can_add_photo} /> Agents can add their own photo</label>
-        <label style={{ display: 'flex', gap: 10 }}><input type="checkbox" name="canColor" defaultChecked={o.agents_can_change_color} /> Agents can change the colour</label>
-        {e ? <p role="alert" style={{ margin: 0, color: '#a3122e' }}>Check the name and address.</p> : null}
-        {saved ? <p role="status" style={{ margin: 0, color: '#0b5e41' }}>Saved for every agent ✓</p> : null}
-        <button style={{ minHeight: 56, borderRadius: 16, border: 0, background: '#d1006f', color: '#fff', font: '500 16px Poppins, sans-serif', cursor: 'pointer' }}>Save for all agents</button>
+      <h1 className={S.h1}>Brand</h1>
+      <p className={S.sub}>Set it once. Every agent's emails, reports, website and print use it.</p>
+      <form action={save} className="grid max-w-xl gap-4 rounded-xl bg-card p-6 shadow-card">
+        <label className="grid gap-1.5 text-sm font-medium">Registered brokerage name (shown exactly like this)<input name="brokerageName" defaultValue={o.brokerage_name ?? ''} required className={INPUT} /></label>
+        <label className="grid gap-1.5 text-sm font-medium">Mailing address (bottom of every email)<input name="mailingAddress" defaultValue={o.mailing_address} required className={INPUT} /></label>
+        <label className="grid gap-1.5 text-sm font-medium">Brand colour<input type="color" name="color" defaultValue={o.brand_color ?? '#1b2a4a'} className="h-11 w-20 cursor-pointer rounded-md bg-transparent" /></label>
+        <label className="flex items-center gap-2.5 text-[15px]"><input type="checkbox" name="canPhoto" defaultChecked={o.agents_can_add_photo} /> Agents can add their own photo</label>
+        <label className="flex items-center gap-2.5 text-[15px]"><input type="checkbox" name="canColor" defaultChecked={o.agents_can_change_color} /> Agents can change the colour</label>
+        {e ? <p role="alert" className="text-destructive">Check the name and address.</p> : null}
+        {saved ? <p role="status" className="text-success">Saved for every agent ✓</p> : null}
+        <button className={buttonVariants({ variant: 'primary', size: 'lg' })}>Save for all agents</button>
       </form>
     </main>
   );
 }
+
+const INPUT = 'h-12 rounded-md bg-card px-4 text-base font-normal ring-1 ring-inset ring-border focus-visible:ring-2 focus-visible:ring-ring';

@@ -2,6 +2,12 @@ import { dunningState } from '@keyline/core';
 import { withOrg } from '@keyline/db';
 import { requireActor } from '@/lib/session';
 import { startCheckout, openPortal } from './actions';
+import { AlertTriangle, CheckCircle2, CreditCard } from 'lucide-react';
+import { Page } from '@/components/keyline/page';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 
 const PLANS = [
   { id: 'solo', name: 'Solo', price: '$49', note: 'Up to 300 homes' },
@@ -17,39 +23,43 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
             (select count(*) from ownerships o where o.org_id = $1 and o.ended_at is null) as homes
      from subscriptions s where s.org_id = $1`, [a.orgId])).rows[0]);
   const failedDays = s?.payment_failed_at ? Math.floor((Date.now() - s.payment_failed_at.getTime()) / 86400_000) : null;
-  const btn = { minHeight: 52, padding: '0 22px', borderRadius: 16, border: 0, background: '#d1006f', color: '#fff', font: '500 16px Poppins, sans-serif', cursor: 'pointer' } as const;
   return (
-    <main style={{ maxWidth: 760, margin: '0 auto', padding: '48px 32px', fontFamily: 'Poppins, system-ui, sans-serif', color: '#14121f', display: 'grid', gap: 20 }}>
-      <a href="/me" style={{ color: '#6d3ff2', textDecoration: 'none', fontWeight: 500 }}>← Me</a>
-      <h1 style={{ margin: 0, fontSize: 32 }}>Plan and billing</h1>
-      {done ? <p role="status" style={{ margin: 0, color: '#0b5e41' }}>Thanks! Your plan is active (it can take a few seconds to show).</p> : null}
+    <Page title="Plan and billing" back={{ href: '/me', label: 'Me' }} width="lg">
+      {done ? <p role="status" className="flex items-center gap-2 rounded-lg bg-success-soft px-4 py-3 text-success"><CheckCircle2 className="size-5" />Thanks! Your plan is active (it can take a few seconds to show).</p> : null}
       {failedDays !== null ? (
-        <section style={{ background: '#fdecef', borderRadius: 18, padding: 18 }}>
-          <strong>We couldn't charge your card.</strong>{' '}
-          {dunningState(failedDays) === 'retrying' ? `We'll try again. Reports pause in ${7 - failedDays} days if it still fails.` : 'Reports are paused until your card works.'}
-          <form action={openPortal} style={{ marginTop: 10 }}><button style={btn}>Update card</button></form>
+        <section className="grid gap-3 rounded-lg bg-danger-soft p-5">
+          <p className="flex gap-2"><AlertTriangle className="size-5 shrink-0 text-destructive" /><span><strong>We couldn't charge your card.</strong>{' '}
+          {dunningState(failedDays) === 'retrying' ? `We'll try again. Reports pause in ${7 - failedDays} days if it still fails.` : 'Reports are paused until your card works.'}</span></p>
+          <form action={openPortal}><Button variant="primary"><CreditCard />Update card</Button></form>
         </section>) : null}
       {s && s.status !== 'canceled' && s.plan !== 'free' ? (
-        <section style={{ background: '#fff', borderRadius: 24, padding: 24, display: 'grid', gap: 8, boxShadow: '0 8px 24px rgba(59,10,87,.06)' }}>
-          <div style={{ fontSize: 20, fontWeight: 600, textTransform: 'capitalize' }}>{s.plan}{s.plan === 'team' ? ` · ${s.seats} agents` : ''}</div>
-          <div style={{ color: '#5c5870' }}>{Number(s.homes).toLocaleString('en-CA')} of {s.home_limit.toLocaleString('en-CA')} homes used</div>
-          {s.current_period_end ? <div style={{ color: '#5c5870' }}>{s.cancel_at_period_end ? 'Ends' : 'Renews'} on {s.current_period_end}</div> : null}
-          <form action={openPortal}><button style={btn}>Manage billing, receipts or cancel</button></form>
+        <section className="panel-ink grid gap-4 p-6">
+          <div className="flex items-center justify-between gap-3">
+            <div className="text-xl font-semibold capitalize">{s.plan}{s.plan === 'team' ? ` · ${s.seats} agents` : ''}</div>
+            {s.current_period_end ? <span className="text-sm text-white/70">{s.cancel_at_period_end ? 'Ends' : 'Renews'} {s.current_period_end}</span> : null}
+          </div>
+          <div className="grid gap-2">
+            <div className="flex justify-between text-sm"><span className="text-white/70">Homes used</span><span>{Number(s.homes).toLocaleString('en-CA')} / {s.home_limit.toLocaleString('en-CA')}</span></div>
+            <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, (Number(s.homes) / Math.max(1, s.home_limit)) * 100)}%` }} /></div>
+          </div>
+          <form action={openPortal}><Button className="bg-white text-foreground hover:bg-white/90">Manage billing, receipts or cancel</Button></form>
         </section>
       ) : (
-        <section style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
+        <section className="grid gap-4 md:grid-cols-3">
           {PLANS.map((p) => (
-            <form key={p.id} action={startCheckout} style={{ background: '#fff', borderRadius: 24, padding: 22, display: 'grid', gap: 8, boxShadow: '0 8px 24px rgba(59,10,87,.06)' }}>
-              <input type="hidden" name="plan" value={p.id} />
-              <div style={{ fontSize: 18, fontWeight: 600 }}>{p.name}</div>
-              <div style={{ fontSize: 26, fontWeight: 600 }}>{p.price}<span style={{ fontSize: 14, color: '#5c5870' }}> /month + tax</span></div>
-              <div style={{ color: '#5c5870' }}>{p.note}</div>
-              {p.id === 'team' ? <input type="number" name="seats" min={3} defaultValue={3} aria-label="Agents" style={{ padding: 10, borderRadius: 12, border: '1.5px solid #e6e1f0' }} /> : null}
-              <button style={btn}>Choose {p.name}</button>
-            </form>))}
+            <Card key={p.id} className={p.id === 'pro' ? 'ring-2 ring-violet' : undefined}>
+              <form action={startCheckout} className="grid h-full content-start gap-3 p-6">
+                <input type="hidden" name="plan" value={p.id} />
+                <div className="flex items-center justify-between"><span className="text-lg font-semibold">{p.name}</span>{p.id === 'pro' ? <Badge tone="brand">Popular</Badge> : null}</div>
+                <div className="text-[28px] font-semibold tracking-tight">{p.price}<span className="text-sm font-normal text-muted-foreground"> /month + tax</span></div>
+                <p className="text-[15px] text-muted-foreground">{p.note}</p>
+                {p.id === 'team' ? <Input type="number" name="seats" min={3} defaultValue={3} aria-label="Agents" /> : null}
+                <Button variant={p.id === 'pro' ? 'primary' : 'secondary'} block className="mt-auto">Choose {p.name}</Button>
+              </form>
+            </Card>))}
         </section>
       )}
-      <p style={{ margin: 0, color: '#5c5870', fontSize: 13 }}>Prices in Canadian dollars. Sales tax is added based on your province.</p>
-    </main>
+      <p className="text-[13px] text-muted-foreground">Prices in Canadian dollars. Sales tax is added based on your province.</p>
+    </Page>
   );
 }

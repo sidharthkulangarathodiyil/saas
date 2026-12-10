@@ -3,6 +3,11 @@ import { revalidatePath } from 'next/cache';
 import { withOrg } from '@keyline/db';
 import { requireActor } from '@/lib/session';
 import { sendApprovedEmail } from '@/lib/mail';
+import { Check, UserRound } from 'lucide-react';
+import { Page, Empty } from '@/components/keyline/page';
+import { Stagger } from '@/components/keyline/motion';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 
 async function decide(form: FormData) {
   'use server';
@@ -29,17 +34,23 @@ export default async function Approvals() {
      from homeowner_accounts h join contacts c on c.id = h.contact_id
      where h.status = 'pending' and h.agent_user_id = $1 order by h.created_at`, [actor.worksForUserId ?? actor.userId])).rows);
   return (
-    <main style={{ maxWidth: 720, margin: '0 auto', padding: '48px 32px', fontFamily: 'Poppins, system-ui, sans-serif', color: '#14121f', display: 'grid', gap: 16 }}>
-      <h1 style={{ margin: 0, fontSize: 32 }}>New homeowners</h1>
-      <p style={{ margin: 0, color: '#5c5870' }}>{rows.length ? 'Approve people you know or are happy to work with.' : 'Nobody waiting.'}</p>
-      {rows.map((r) => (
-        <form key={r.id} action={decide} style={{ background: '#fff', borderRadius: 20, padding: 18, display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 8px 24px rgba(59,10,87,.06)' }}>
-          <input type="hidden" name="id" value={r.id} />
-          <div style={{ flex: 1 }}><div style={{ fontWeight: 600 }}>{r.name}</div><div style={{ color: '#5c5870', fontSize: 14 }}>{r.email} · signed up {r.created_at}</div></div>
-          <button name="decision" value="decline" style={{ minHeight: 44, padding: '0 16px', borderRadius: 12, border: '1.5px solid #e6e1f0', background: '#fff', cursor: 'pointer' }}>Decline</button>
-          <button name="decision" value="approve" style={{ minHeight: 44, padding: '0 16px', borderRadius: 12, border: 0, background: '#d1006f', color: '#fff', cursor: 'pointer' }}>Approve</button>
-        </form>
-      ))}
-    </main>
+    <Page title="New homeowners" subtitle={rows.length ? 'Approve people you know or are happy to work with.' : undefined}>
+      {rows.length ? (
+        <Stagger className="grid gap-3">
+          {rows.map((r) => (
+            <Card key={r.id} className="p-4">
+              <form action={decide} className="flex flex-wrap items-center gap-3">
+                <input type="hidden" name="id" value={r.id} />
+                <span className="grid size-11 place-items-center rounded-full bg-secondary"><UserRound className="size-5 text-violet" /></span>
+                <div className="min-w-0 flex-1"><div className="font-semibold">{r.name}</div>
+                  <div className="text-sm text-muted-foreground">{r.email} · signed up {r.created_at}</div></div>
+                <Button name="decision" value="decline" size="sm">Decline</Button>
+                <Button name="decision" value="approve" size="sm" variant="primary"><Check />Approve</Button>
+              </form>
+            </Card>
+          ))}
+        </Stagger>
+      ) : <Empty title="Nobody waiting" line="When a homeowner signs up on your page, they'll show up here for you to approve." />}
+    </Page>
   );
 }

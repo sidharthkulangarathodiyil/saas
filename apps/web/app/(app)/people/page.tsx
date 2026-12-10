@@ -1,6 +1,12 @@
 /** People: search, filter, and duplicate suggestions. */
 import { withOrg } from '@keyline/db';
 import { requireActor } from '@/lib/session';
+import { Search, Upload, GitMerge, ChevronRight } from 'lucide-react';
+import { Page, Empty } from '@/components/keyline/page';
+import { Stagger } from '@/components/keyline/motion';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 
 export default async function People({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const a = await requireActor();
@@ -22,19 +28,41 @@ export default async function People({ searchParams }: { searchParams: Promise<{
     return { rows: r.rows, dupes: d.rows };
   });
   return (
-    <main style={{ maxWidth: 860, margin: '0 auto', padding: '48px 32px', fontFamily: 'Poppins, system-ui, sans-serif', color: '#14121f', display: 'grid', gap: 18 }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1 style={{ margin: 0, fontSize: 32 }}>People</h1>
-        <a href="/people/import" style={{ minHeight: 48, padding: '0 18px', borderRadius: 14, background: '#d1006f', color: '#fff', display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Import</a>
-      </header>
-      <form><input name="q" defaultValue={q} placeholder="Search name, email or phone" aria-label="Search people" style={{ width: '100%', boxSizing: 'border-box', font: '400 16px Poppins, sans-serif', padding: '14px 16px', borderRadius: 14, border: '1.5px solid #e6e1f0' }} /></form>
-      {dupes.map((d) => <a key={d.a + d.b} href={`/people/merge?a=${d.a}&b=${d.b}`} style={{ background: '#f3efff', borderRadius: 16, padding: '12px 16px', color: '#14121f', textDecoration: 'none' }}>{d.an} and {d.bn} may be the same person. Review →</a>)}
-      <section style={{ background: '#fff', borderRadius: 24, padding: '4px 20px', boxShadow: '0 8px 24px rgba(59,10,87,.06)' }}>
-        {rows.length ? rows.map((r) => (
-          <a key={r.id} href={`/contacts/${r.id}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '14px 4px', borderBottom: '1px solid #efebf8', color: '#14121f', textDecoration: 'none' }}>
-            <span style={{ fontWeight: 500 }}>{r.name}</span><span style={{ color: '#5c5870' }}>{r.address ?? r.email ?? ''}</span></a>
-        )) : <p style={{ color: '#5c5870' }}>{q ? 'Nobody matches.' : 'No people yet. Import your past clients to start.'}</p>}
-      </section>
-    </main>
+    <Page title="People" subtitle={`${rows.length}${rows.length === 200 ? '+' : ''} in your book`} width="lg"
+      actions={<Button asChild variant="primary"><a href="/people/import"><Upload />Import</a></Button>}>
+      <form className="relative">
+        <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+        <Input name="q" defaultValue={q} placeholder="Search name, email or phone" aria-label="Search people" className="pl-12 pr-16" />
+        <span className="kbd absolute right-3 top-1/2 -translate-y-1/2">⌘K</span>
+      </form>
+      {dupes.length ? (
+        <div className="grid gap-2">
+          {dupes.map((d) => (
+            <a key={d.a + d.b} href={`/people/merge?a=${d.a}&b=${d.b}`} className="flex items-center gap-3 rounded-lg bg-secondary px-4 py-3 text-[15px] transition-colors hover:bg-accent">
+              <GitMerge className="size-5 text-violet" /><span className="flex-1">{d.an} and {d.bn} may be the same person.</span><span className="font-medium text-violet">Review →</span>
+            </a>
+          ))}
+        </div>
+      ) : null}
+      {rows.length ? (
+        <Card className="px-2 py-1">
+          <Stagger>
+            {rows.map((r) => (
+              <a key={r.id} href={`/contacts/${r.id}`} className="group flex items-center gap-3 rounded-lg px-3 py-3 transition-colors hover:bg-muted">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-sm font-semibold text-violet">{initials(r.name)}</span>
+                <span className="min-w-0 flex-1"><span className="block truncate font-medium">{r.name}</span>
+                  <span className="block truncate text-sm text-muted-foreground">{r.address ?? r.email ?? ''}</span></span>
+                <ChevronRight className="size-5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+              </a>
+            ))}
+          </Stagger>
+        </Card>
+      ) : (
+        <Empty title={q ? 'Nobody matches' : 'No people yet'} line={q ? 'Try a different name, email or phone number.' : 'Import your past clients to start.'}
+          action={q ? undefined : <Button asChild variant="primary"><a href="/people/import">Import clients</a></Button>} />
+      )}
+    </Page>
   );
 }
+
+const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');

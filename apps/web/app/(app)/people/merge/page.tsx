@@ -6,6 +6,9 @@ import { redirect } from 'next/navigation';
 import { can } from '@keyline/core';
 import { withOrg } from '@keyline/db';
 import { requireActor } from '@/lib/session';
+import { Page } from '@/components/keyline/page';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 
 const MOVE = ['consents', 'consent_withdrawals', 'ownerships', 'messages', 'contact_notes', 'listing_events', 'inbox_passes', 'saved_searches', 'home_sold_events', 'homeowner_accounts', 'call_tasks', 'reports_sent'];
 
@@ -47,19 +50,20 @@ export default async function Merge({ searchParams }: { searchParams: Promise<{ 
     `select id, coalesce(nullif(trim(coalesce(first_name,'') || ' ' || coalesce(last_name,'')), ''), 'Unnamed') as name, email, mobile_e164 from contacts where id = any($1) and merged_into is null`, [[a, b]])).rows);
   if (rows.length !== 2) redirect('/people');
   return (
-    <main style={{ maxWidth: 640, margin: '0 auto', padding: '48px 32px', fontFamily: 'Poppins, system-ui, sans-serif', color: '#14121f', display: 'grid', gap: 16 }}>
-      <h1 style={{ margin: 0, fontSize: 28 }}>These look like the same person</h1>
-      <p style={{ margin: 0, color: '#5c5870' }}>Pick the one to keep. Everything from the other moves over. If either said no to emails or texts, that "no" stays.</p>
+    <Page title="These look like the same person" width="sm" back={{ href: '/people', label: 'People' }}
+      subtitle={'Pick the one to keep. Everything from the other moves over. If either said no to emails or texts, that "no" stays.'}>
       {rows.map((r) => {
         const other = rows.find((x) => x.id !== r.id)!;
         return (
-          <form key={r.id} action={merge} style={{ background: '#fff', borderRadius: 20, padding: 18, display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 8px 24px rgba(59,10,87,.06)' }}>
-            <input type="hidden" name="keep" value={r.id} /><input type="hidden" name="drop" value={other.id} />
-            <div><div style={{ fontWeight: 600 }}>{r.name}</div><div style={{ color: '#5c5870', fontSize: 14 }}>{r.email ?? '—'} · {r.mobile_e164 ?? '—'}</div></div>
-            <button style={{ minHeight: 46, padding: '0 16px', borderRadius: 14, border: 0, background: '#d1006f', color: '#fff', cursor: 'pointer' }}>Keep this one</button>
-          </form>);
+          <Card key={r.id} className="p-4">
+            <form action={merge} className="flex items-center justify-between gap-3">
+              <input type="hidden" name="keep" value={r.id} /><input type="hidden" name="drop" value={other.id} />
+              <div className="min-w-0"><div className="font-semibold">{r.name}</div><div className="truncate text-sm text-muted-foreground">{r.email ?? '—'} · {r.mobile_e164 ?? '—'}</div></div>
+              <Button variant="primary" size="sm">Keep this one</Button>
+            </form>
+          </Card>);
       })}
-      <a href="/people" style={{ color: '#6d3ff2', textAlign: 'center' }}>They're different people</a>
-    </main>
+      <Button asChild variant="link"><a href="/people">They're different people</a></Button>
+    </Page>
   );
 }
