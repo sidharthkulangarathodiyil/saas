@@ -99,3 +99,5 @@
 }
 
 @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+@keyframes glint { 0%, 70% { transform: translateX(0) skewX(-12deg) } 100% { transform: translateX(450%) skewX(-12deg) } }
+@keyframes shadow-pulse { 0%,100% { transform: translateX(-50%) scaleX(1); opacity: 1 } 50% { transform: translateX(-50%) scaleX(.8); opacity: .6 } }
