@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils';
 import { Orb } from './orb';
+import { Art3D } from './art';
 
 /** Every app page uses this shell: same width, padding, title sizes. */
 export function Page({ title, subtitle, back, actions, width = 'md', children }: {
@@ -27,7 +28,7 @@ export type Art = 'home-coin' | 'key' | 'map-pin' | 'envelope' | 'trophy' | 'cha
 export function Empty({ title, line, action, art }: { title: string; line: string; action?: React.ReactNode; art?: Art }) {
   return (
     <div className="grid justify-items-center gap-3 rounded-xl bg-card px-6 py-14 text-center shadow-card">
-      {art ? <img src={`/3d/${art}.webp`} alt="" width={96} height={96} className="size-24 drop-shadow-[0_12px_20px_rgb(59_10_87_/_0.18)] motion-safe:animate-[float_4s_ease-in-out_infinite]" /> : <Orb size={64} breathe />}
+      {art ? <Art3D name={art} /> : <Orb size={64} breathe />}
       <h2 className="text-xl font-semibold">{title}</h2>
       <p className="max-w-sm text-muted-foreground">{line}</p>
       {action}

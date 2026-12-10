@@ -70,7 +70,7 @@ export default async function TodayPage() {
           <ChevronRight className="ml-auto size-5 text-muted-foreground" />
         </a>) : null}
       {focus.length === 0 ? (
-        <Empty title="You're all caught up" line="Nobody needs you right now. Keyline is watching your homes and will tell you when something changes." />
+        <Empty art="trophy" title="You're all caught up" line="Nobody needs you right now. Keyline is watching your homes and will tell you when something changes." />
       ) : <Stagger className="grid gap-5">{focus.map((f, i) => (
         <Card key={f.contactId} className="grid gap-4 p-6">
           <div className="flex items-center justify-between">

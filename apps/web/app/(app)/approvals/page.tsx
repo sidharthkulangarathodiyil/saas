@@ -50,7 +50,7 @@ export default async function Approvals() {
             </Card>
           ))}
         </Stagger>
-      ) : <Empty title="Nobody waiting" line="When a homeowner signs up on your page, they'll show up here for you to approve." />}
+      ) : <Empty art="key" title="Nobody waiting" line="When a homeowner signs up on your page, they'll show up here for you to approve." />}
     </Page>
   );
 }

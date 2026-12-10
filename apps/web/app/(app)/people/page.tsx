@@ -58,7 +58,7 @@ export default async function People({ searchParams }: { searchParams: Promise<{
           </Stagger>
         </Card>
       ) : (
-        <Empty title={q ? 'Nobody matches' : 'No people yet'} line={q ? 'Try a different name, email or phone number.' : 'Import your past clients to start.'}
+        <Empty art="map-pin" title={q ? 'Nobody matches' : 'No people yet'} line={q ? 'Try a different name, email or phone number.' : 'Import your past clients to start.'}
           action={q ? undefined : <Button asChild variant="primary"><a href="/people/import">Import clients</a></Button>} />
       )}
     </Page>

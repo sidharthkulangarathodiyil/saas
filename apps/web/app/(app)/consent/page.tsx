@@ -85,7 +85,7 @@ export default async function ConsentPage() {
   return (
     <Page title="Who you can contact" subtitle={total ? `${ok.length + soon.length} of ${rows.length} people can get your emails or texts today.` : undefined}>
       {total === 0 ? (
-        <Empty title="Nobody to show yet" line="Once you add people, you'll see here who you can email or text, and who needs a call or postcard first." />
+        <Empty art="calendar" title="Nobody to show yet" line="Once you add people, you'll see here who you can email or text, and who needs a call or postcard first." />
       ) : (
         <>
           {group('Can email or text today', 'These people have said yes, or you worked with them recently.', ok, channelBadges)}

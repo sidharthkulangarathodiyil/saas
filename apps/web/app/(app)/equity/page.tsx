@@ -39,7 +39,7 @@ export default async function EquityPage() {
   return (
     <Page title="Equity" subtitle={rows.length ? 'How much of each home your clients likely own. These are ranges, not appraisals.' : undefined}>
       {rows.length === 0 ? (
-        <Empty title="No home values yet" line="Once your clients' homes have a value, you'll see how much equity they likely have here." action={<Button asChild variant="primary"><a href="/people">See your people</a></Button>} />
+        <Empty art="home-coin" title="No home values yet" line="Once your clients' homes have a value, you'll see how much equity they likely have here." action={<Button asChild variant="primary"><a href="/people">See your people</a></Button>} />
       ) : rows.map((r) => (
         <Card key={`${r.contact_id}-${r.address_line}-${r.unit ?? ''}`} className="grid gap-3 p-6">
           <div className="flex flex-wrap items-start justify-between gap-2">

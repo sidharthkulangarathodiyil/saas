@@ -29,7 +29,7 @@ export default async function MailPage() {
         </div>
       </Card>
       {rows.length === 0 ? (
-        <Empty title="No mail yet" line="Pick the streets or people you want to reach and Keyline makes a print-ready page." />
+        <Empty art="envelope" title="No mail yet" line="Pick the streets or people you want to reach and Keyline makes a print-ready page." />
       ) : (
         <Card className="px-6 py-2">
           {rows.map((r) => (

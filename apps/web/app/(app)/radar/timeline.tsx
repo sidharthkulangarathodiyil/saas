@@ -51,7 +51,7 @@ export async function RenewalTimeline() {
     <Page title="Renewals" subtitle={total ? `${total} ${total === 1 ? 'client' : 'clients'} with a mortgage ending in the next 2 years.` : undefined}
       actions={<Button asChild variant="secondary" size="md"><a href="/consent">Who can I contact?</a></Button>}>
       {total === 0 ? (
-        <Empty title="No renewals in sight" line="Add past clients with their closing dates and Keyline will line up who renews when." action={<Button asChild variant="primary"><a href="/people/import">Add people</a></Button>} />
+        <Empty art="chart" title="No renewals in sight" line="Add past clients with their closing dates and Keyline will line up who renews when." action={<Button asChild variant="primary"><a href="/people/import">Add people</a></Button>} />
       ) : months.map((m) => (
         <Card key={m} className="px-6 py-3">
           <h2 className="pt-3 text-lg font-semibold">{monthLabel(m)}</h2>

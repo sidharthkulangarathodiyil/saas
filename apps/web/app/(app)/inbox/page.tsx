@@ -40,7 +40,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     <Page title="Replies" subtitle={rows.length ? `${rows.length} waiting for you.` : undefined}
       actions={contactId ? <Button asChild variant="secondary" size="md"><a href="/inbox">Show everyone</a></Button> : undefined}>
       {rows.length === 0 ? (
-        <Empty title="No replies waiting" line="When someone answers an email or text, it shows up here." />
+        <Empty art="envelope" title="No replies waiting" line="When someone answers an email or text, it shows up here." />
       ) : rows.map((m) => (
         <Card key={m.id} className="grid gap-3 p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
