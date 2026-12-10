@@ -6,14 +6,16 @@ import { requireHomeowner } from '@/lib/homeowner';
 export default async function Listing({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  await requireHomeowner(`/home/listing/${id}`);
+  const h = await requireHomeowner(`/home/listing/${id}`);
   const db = getPool();
+  // Sold history is VOW data: only under a live VOW agreement for this homeowner's agent (or the whole brokerage).
+  const vow = (await db.query<{ ok: boolean }>(`select org_has_feed($1, 'vow', $2) as ok`, [h.orgId, h.agentUserId])).rows[0]?.ok === true;
   const l = (await db.query<{ list_price: string; street_number: string; street_name: string; unit: string | null; postal_code: string; city: string; property_type: string;
     beds: number | null; baths: number | null; sqft: number | null; list_date: string | null; listing_brokerage: string | null; status: string }>(
     `select list_price, street_number, street_name, unit, postal_code, city, property_type::text, beds, baths, sqft, list_date::text, listing_brokerage, status::text
      from listings where id = $1 and transaction_type = 'sale'`, [id])).rows[0];
   if (!l) notFound();
-  const history = (await db.query<{ status: string; price: string | null; on: string | null }>(
+  const history = !vow ? [] : (await db.query<{ status: string; price: string | null; on: string | null }>(
     `select status::text, coalesce(sold_price, list_price) as price, coalesce(closing_date, list_date)::text as on
      from listings where postal_code = $1 and street_number = $2 and coalesce(unit,'') = coalesce($3,'') and transaction_type = 'sale' and id <> $4
      order by coalesce(closing_date, list_date) desc nulls last limit 6`, [l.postal_code, l.street_number, l.unit, id])).rows;

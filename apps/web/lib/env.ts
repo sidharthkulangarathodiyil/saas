@@ -9,6 +9,7 @@ const FEATURES: Record<string, string[]> = {
   'Texts (Twilio)': ['SMS_PROVIDER_API_KEY', 'TWILIO_ACCOUNT_SID', 'TWILIO_MESSAGING_SERVICE_SID'],
   'Maps (Google)': ['GOOGLE_MAPS_API_KEY'],
   'Staff admin': ['ADMIN_DATABASE_URL'],
+  'TREB data keys': ['FEED_KEY_SECRET', 'PROPTX_API_BASE'],
 };
 
 export function checkEnv(): { missingFeatures: string[] } {

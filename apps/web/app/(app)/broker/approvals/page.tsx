@@ -9,8 +9,11 @@ async function markApproved(form: FormData) {
   const a = await requireBroker('brokerage.approvals');
   const id = String(form.get('id'));
   await withOrg(a.orgId, async (tx) => {
-    await tx.query(`update board_agreements set status = 'approved', updated_at = now() where id = $1 and status = 'waiting_broker'`, [id]);
-    await tx.query(`insert into audit_log (org_id, actor_user_id, action, target) values ($1,$2,'board_agreement.marked_approved',$3)`, [a.orgId, a.userId, JSON.stringify({ id })]);
+    // The broker's OK moves it to "waiting for PropTx". Data switches on only when PropTx's key verifies.
+    const r = await tx.query(`update board_agreements set status = 'waiting_proptx', updated_at = now() where id = $1 and status = 'waiting_broker' returning id`, [id]);
+    if (!r.rowCount) return;
+    await tx.query(`insert into board_agreement_events (agreement_id, org_id, status, actor) values ($1,$2,'waiting_proptx','broker')`, [id, a.orgId]);
+    await tx.query(`insert into audit_log (org_id, actor_user_id, action, target) values ($1,$2,'board_agreement.broker_approved',$3)`, [a.orgId, a.userId, JSON.stringify({ id })]);
   });
   revalidatePath('/broker/approvals');
 }
@@ -32,7 +35,7 @@ export default async function BrokerApprovals() {
           <div className="text-muted-foreground">{r.website} · {r.status === 'waiting_broker' ? `waiting since ${r.updated}` : r.status}{r.reason ? ` · ${r.reason}` : ''}</div>
           {r.status === 'waiting_broker' ? <div className="flex flex-wrap gap-2.5">
             <a href="https://www.proptx.ca" target="_blank" rel="noreferrer" className={buttonVariants({ variant: 'dark' })}>Open PropTx to approve</a>
-            <button className={buttonVariants({ variant: 'secondary' })}>I approved it</button></div> : null}
+            <button className={buttonVariants({ variant: 'secondary' })}>I approved it in PropTx</button></div> : null}
         </form>)) : <p className={S.sub}>Nobody is waiting.</p>}
     </main>
   );

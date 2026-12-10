@@ -60,6 +60,9 @@ revoke all on schema_migrations from keyline_app;
 revoke all on platform_admins, platform_audit from keyline_app;
 -- Observability tables: write through record_error()/record_api_usage() only.
 revoke all on error_groups, api_usage_daily from keyline_app;
+-- Feed access keys: worker and staff only.
+revoke all on board_agreement_keys from keyline_app;
+grant execute on function org_has_feed(uuid, text, uuid) to keyline_app;
 -- Board data: worker writes, web app reads only.
 revoke insert, update, delete on listings, listing_status_history, feed_listing_events, feed_sync_state, properties, valuations, property_matches from keyline_app;
 alter default privileges in schema public grant select, insert, update, delete on tables to keyline_app;

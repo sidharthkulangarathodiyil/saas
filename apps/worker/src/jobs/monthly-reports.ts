@@ -30,7 +30,9 @@ export async function runMonthlyReports(db: pg.Pool): Promise<number> {
      join auto_report_settings a on a.org_id = m.org_id and a.user_id = m.user_id
      left join sending_health h on h.org_id = m.org_id and h.user_id = m.user_id
      where m.keyline_role in ('agent','team_lead') and o.suspended_at is null
-       and not exists (select 1 from subscriptions sb where sb.org_id = m.org_id and sb.payment_failed_at < now() - interval '7 days')`)).rows;
+       and not exists (select 1 from subscriptions sb where sb.org_id = m.org_id and sb.payment_failed_at < now() - interval '7 days')
+       -- Board data in reports only under a live PropTx agreement for this agent or the whole brokerage.
+       and org_has_feed(m.org_id, 'dla', m.user_id)`)).rows;
 
   let sent = 0;
   for (const ag of agents) {

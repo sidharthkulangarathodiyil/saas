@@ -31,7 +31,8 @@ export async function runClientAlerts(db: pg.Pool): Promise<number> {
        join ownerships o on o.property_id = p.id and o.ended_at is null
        join organizations org on org.id = o.org_id
        where fe.id > $1 and fe.id <= $2
-         and fe.type in ('listed','price_change','pending','sold','expired','terminated','withdrawn','relisted')`,
+         and fe.type in ('listed','price_change','pending','sold','expired','terminated','withdrawn','relisted')
+         and org_has_feed(o.org_id, 'dla')`,
       [from, to]);
     await c.query(
       `insert into home_sold_events (org_id, contact_id, listing_key, sold_price, sold_on)
