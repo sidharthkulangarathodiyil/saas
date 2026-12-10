@@ -22,10 +22,12 @@ export function Page({ title, subtitle, back, actions, width = 'md', children }:
 }
 
 /** Calm empty state: orb + one line + one action. */
-export function Empty({ title, line, action }: { title: string; line: string; action?: React.ReactNode }) {
+export type Art = 'home-coin' | 'key' | 'map-pin' | 'envelope' | 'trophy' | 'chart' | 'calendar' | 'sparkle';
+/** Empty state: a 3D object from public/3d (when given) or the orb, then one line + one action. */
+export function Empty({ title, line, action, art }: { title: string; line: string; action?: React.ReactNode; art?: Art }) {
   return (
     <div className="grid justify-items-center gap-3 rounded-xl bg-card px-6 py-14 text-center shadow-card">
-      <Orb size={64} breathe />
+      {art ? <img src={`/3d/${art}.webp`} alt="" width={96} height={96} className="size-24 drop-shadow-[0_12px_20px_rgb(59_10_87_/_0.18)] motion-safe:animate-[float_4s_ease-in-out_infinite]" /> : <Orb size={64} breathe />}
       <h2 className="text-xl font-semibold">{title}</h2>
       <p className="max-w-sm text-muted-foreground">{line}</p>
       {action}
