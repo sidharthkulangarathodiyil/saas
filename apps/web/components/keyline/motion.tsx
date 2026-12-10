@@ -40,6 +40,13 @@ export function Stagger({ children, className }: { children: React.ReactNode; cl
   );
 }
 
+/** A plain count that rolls up when it first appears (stat tiles). */
+export function Count({ value, className }: { value: number; className?: string }) {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true });
+  return <span ref={ref} className={className}><NumberFlow value={inView ? value : 0} locales="en-CA" willChange /></span>;
+}
+
 /** Money that rolls digit by digit when it changes or first appears. */
 export function Money({ value, className }: { value: number; className?: string }) {
   const ref = React.useRef<HTMLSpanElement>(null);
