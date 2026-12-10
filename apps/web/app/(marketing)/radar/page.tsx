@@ -7,6 +7,7 @@ import { getActor } from '@/lib/session';
 import { MarketingNav } from '@/components/keyline/marketing-nav';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { AppShell } from '@/components/keyline/app-shell';
 import { RenewalTimeline } from '../../(app)/radar/timeline';
 
 const POINTS = [
@@ -16,7 +17,8 @@ const POINTS = [
 ] as const;
 
 export default async function RadarPage() {
-  if (await getActor()) return <RenewalTimeline />;
+  // Signed-in agents get the same app frame as every other agent screen.
+  if (await getActor()) return <AppShell><RenewalTimeline /></AppShell>;
   return (
     <>
       <MarketingNav />

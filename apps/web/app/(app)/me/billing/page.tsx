@@ -51,7 +51,8 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
               <form action={startCheckout} className="grid h-full content-start gap-3 p-6">
                 <input type="hidden" name="plan" value={p.id} />
                 <div className="flex items-center justify-between"><span className="text-lg font-semibold">{p.name}</span>{p.id === 'pro' ? <Badge tone="brand">Popular</Badge> : null}</div>
-                <div className="text-[28px] font-semibold tracking-tight">{p.price}<span className="text-sm font-normal text-muted-foreground"> /month + tax</span></div>
+                <div><span className="text-[28px] font-semibold tracking-tight">{p.price.replace(' per agent', '')}</span>
+                  <span className="block text-sm text-muted-foreground">{p.price.includes('per agent') ? 'per agent / month + tax' : 'per month + tax'}</span></div>
                 <p className="text-[15px] text-muted-foreground">{p.note}</p>
                 {p.id === 'team' ? <Input type="number" name="seats" min={3} defaultValue={3} aria-label="Agents" /> : null}
                 <Button variant={p.id === 'pro' ? 'primary' : 'secondary'} block className="mt-auto">Choose {p.name}</Button>

@@ -2,6 +2,15 @@
   "name": "@keyline/data-sources",
   "private": true,
   "type": "module",
-  "scripts": { "typecheck": "tsc -p tsconfig.json --noEmit", "test": "tsx --test test/*.test.ts" },
-  "dependencies": { "@keyline/core": "workspace:*" }
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@keyline/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5.9.0"
+  }
 }

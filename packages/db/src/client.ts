@@ -10,7 +10,9 @@ let pool: pg.Pool | undefined;
 export function getPool(): pg.Pool {
   if (!pool) {
     const url = process.env.DATABASE_URL;
-    if (!url) throw new Error('DATABASE_URL is not set');
+    // `next build` imports server modules to collect page data; the pool only connects on first query,
+    // so allow building without a database. At runtime a missing URL is still an error (lib/env.ts).
+    if (!url && process.env.NEXT_PHASE !== 'phase-production-build') throw new Error('DATABASE_URL is not set');
     pool = new pg.Pool({ connectionString: url, max: Number(process.env.DB_POOL_MAX ?? 10) });
   }
   return pool;

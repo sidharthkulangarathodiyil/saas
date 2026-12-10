@@ -3,8 +3,10 @@
   "private": true,
   "packageManager": "pnpm@10.11.0",
   "scripts": {
-    "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck",
+    "build:packages": "pnpm --filter @keyline/core --filter @keyline/db build",
+    "typecheck": "pnpm build:packages && pnpm -r typecheck",
+    "test": "pnpm build:packages && pnpm -r test",
+    "build": "pnpm build:packages && pnpm --filter @keyline/web --filter @keyline/worker build",
     "test:ml": "cd packages/ml && python -m pytest -q"
   }
 }
