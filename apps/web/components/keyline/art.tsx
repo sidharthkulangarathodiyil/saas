@@ -26,7 +26,8 @@ export function Art3D({ name, size = 96 }: { name: string; size?: number }) {
       onPointerMove={(e) => { if (reduce) return; const r = e.currentTarget.getBoundingClientRect(); mx.set((e.clientX - r.left) / r.width - 0.5); my.set((e.clientY - r.top) / r.height - 0.5); }}
       onPointerLeave={() => { mx.set(0); my.set(0); }}
     >
-      <motion.div className="size-full motion-safe:animate-[float_4s_ease-in-out_infinite]" style={reduce ? undefined : { rotateX: rx, rotateY: ry }}
+      <div className="size-full motion-safe:animate-[float_4s_ease-in-out_infinite]">
+      <motion.div className="relative size-full" style={reduce ? undefined : { rotateX: rx, rotateY: ry }}
         whileHover={reduce ? undefined : { scale: 1.08 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
         <img src={`/3d/${name}.png`} alt="" width={size} height={size} onError={() => setMissing(true)} draggable={false}
           className="size-full select-none drop-shadow-[0_14px_22px_rgb(59_10_87_/_0.2)]" />
@@ -37,6 +38,7 @@ export function Art3D({ name, size = 96 }: { name: string; size?: number }) {
           </span>
         ) : null}
       </motion.div>
+      </div>
       <span aria-hidden className="absolute -bottom-2 left-1/2 h-2 w-1/2 -translate-x-1/2 rounded-full bg-ink/10 blur-sm motion-safe:animate-[shadow-pulse_4s_ease-in-out_infinite]" />
     </motion.div>
   );
