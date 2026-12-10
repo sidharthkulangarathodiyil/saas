@@ -8,7 +8,7 @@ export function Page({ title, subtitle, back, actions, width = 'md', children }:
   width?: 'sm' | 'md' | 'lg'; children: React.ReactNode;
 }) {
   return (
-    <main className={cn('mx-auto grid gap-6 px-5 py-10 md:px-8 md:py-12', { sm: 'max-w-xl', md: 'max-w-3xl', lg: 'max-w-5xl' }[width])}>
+    <main className={cn('kl-rise mx-auto grid gap-6 px-5 py-10 md:px-8 md:py-12', { sm: 'max-w-xl', md: 'max-w-3xl', lg: 'max-w-5xl' }[width])}>
       {back ? <a href={back.href} className="text-[15px] font-medium text-violet hover:underline">← {back.label}</a> : null}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>

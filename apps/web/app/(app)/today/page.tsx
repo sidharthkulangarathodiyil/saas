@@ -76,7 +76,7 @@ export default async function TodayPage() {
   const ActionIcon = ({ a }: { a: string }) => a === 'reply' ? <MessageCircle className="size-4" /> : a === 'call' ? <Phone className="size-4" /> : <Mail className="size-4" />;
 
   return (
-    <main className="grid gap-6 p-5 md:p-8">
+    <main className="kl-rise grid gap-6 p-5 md:p-8">
       {/* Header */}
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>

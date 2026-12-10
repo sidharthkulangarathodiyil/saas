@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/card';
 
 export function Shell({ title, sub, actions, children }: { title: string; sub?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <main className="mx-auto grid max-w-6xl gap-6 px-6 py-10">
+    <main className="kl-rise mx-auto grid max-w-6xl gap-6 px-6 py-10">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div><h1 className="text-[28px] font-semibold tracking-tight">{title}</h1>{sub ? <p className="mt-1 text-muted-foreground">{sub}</p> : null}</div>{actions}
       </header>{children}

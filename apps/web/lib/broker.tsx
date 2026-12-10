@@ -11,7 +11,7 @@ export async function requireBroker(action: Action): Promise<Actor> {
 
 /** Shared class names for the brokerage console (design tokens only, no hex). */
 export const S = {
-  main: 'mx-auto grid max-w-6xl gap-6 px-5 py-10 md:px-8 md:py-12',
+  main: 'kl-rise mx-auto grid max-w-6xl gap-6 px-5 py-10 md:px-8 md:py-12',
   h1: 'text-[32px] font-semibold leading-10 tracking-tight',
   sub: 'mt-1.5 text-[17px] text-muted-foreground',
   card: 'overflow-x-auto rounded-xl bg-card px-6 py-2 shadow-card',
