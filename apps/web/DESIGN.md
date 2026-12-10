@@ -28,3 +28,14 @@
 
 ## Adding a component
 `npx shadcn@latest add <name>` → it lands in `components/ui`. Then replace any colours it ships with our tokens (they already map: primary, secondary, muted, border, ring).
+
+## Studio frame (Dec 2026)
+Reference: layered "window in a canvas" look. Built from shared pieces only, so every screen gets it:
+- **Frame:** `components/keyline/app-shell.tsx`, applied by `app/(app)/layout.tsx`. Canvas → rounded window → blush icon rail + white content card. Mobile: floating bottom bar.
+- **Rail:** Lucide icons in round buttons, label underneath, active item = dark `ink` pill that glides (Motion `layoutId`).
+- **Gradient (`bg-brand`, `text-brand`):** ONE hero action or progress bar per screen. Never on body text or many buttons.
+- **Dark panel (`panel-ink`):** at most one focal panel per screen (e.g. Today's "call next" card).
+- **Neutrals are warm-tinted** (`canvas`, `window`, `rail`). No flat #eee greys.
+- **`kbd` chip** for shortcuts (⌘K).
+- **Icons:** Lucide only (don't mix Heroicons/Flaticon line icons). Coloured 3D objects (coins, house, key, pin) are PNG/WebP assets in `public/3d/`, used only in empty states, upgrade cards and onboarding; generated in Microsoft Designer / Lummi or bought (Pixels.market), checked for a commercial licence. Palettes checked in Coolors against the tokens above.
+- **Motion:** Framer Motion (now `motion`) via `components/keyline/motion.tsx` timings only.
