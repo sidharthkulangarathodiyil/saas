@@ -1,74 +1,70 @@
-import { ArrowUpRight, House, Send, UserRoundPlus, CalendarDays, ChevronRight, ClipboardCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CalendarDays, ChevronRight, ClipboardCheck, Mail, Users, UserRoundPlus } from 'lucide-react';
+import { ReportHistory, type SentReport } from './report-history';
 import styles from './report-workspace.module.css';
 
-const formatDay = new Intl.DateTimeFormat('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-export function ReportWorkspace({ stats, recent, preview = false }: { stats: { sent: number; pending: number; contacts: number }; recent: { day: string; count: number }[]; preview?: boolean }) {
-  return <main className="mx-auto max-w-[1440px] px-4 py-6 text-[#192820] sm:px-6 lg:py-9 xl:px-8">
-    <header className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-[#dbe5df] pb-5">
-      <div><p className="text-[11px] font-bold tracking-[.17em] uppercase text-[#235d49]">{preview ? 'Sample agent workspace' : 'Agent workspace'}</p>
-        <h1 className="mt-2 font-serif text-[clamp(36px,4.9vw,57px)] leading-none tracking-tight">Home reports.</h1></div>
-      <a href={preview ? "/sign-in" : "/people/import"} className="flex items-center gap-2 rounded-sm bg-[#235d49] px-4 py-3 text-sm font-semibold text-white shadow-[0_2px_5px_#19282028,inset_0_1px_0_#ffffff28] hover:bg-[#184334]"><UserRoundPlus className="size-4"/>Import clients</a>
+const date = (value: string) => new Date(value + 'T12:00:00Z');
+const longDate = new Intl.DateTimeFormat('en-CA', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const month = new Intl.DateTimeFormat('en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const shortDate = new Intl.DateTimeFormat('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const weekday = new Intl.DateTimeFormat('en-CA', { weekday: 'short', timeZone: 'UTC' });
+const num = new Intl.NumberFormat('en-CA');
+
+type WorkspaceProps = {
+  stats: { sent: number; pending: number; contacts: number };
+  recent: { day: string; count: number }[];
+  reports: SentReport[];
+  asOf: string;
+  preview?: boolean;
+};
+
+export function ReportWorkspace({ stats, recent, reports, asOf, preview = false }: WorkspaceProps) {
+  const days = Array.from({length: 7}, (_, i) => {
+    const day = date(asOf);
+    day.setUTCDate(day.getUTCDate() + i - 6);
+    return { day, iso: day.toISOString().slice(0, 10) };
+  });
+  const countByDay = new Map(recent.map(({ day, count }) => [day, count]));
+  const approvalLink = preview ? '/sign-in' : '/approvals';
+  return <main className={styles.workspace}>
+    <header className={styles.top}>
+      <div><p>{longDate.format(date(asOf))}{preview ? ' · Sample workspace' : ''}</p><h1>Home reports</h1></div>
+      <a className={styles.primary} href={preview ? '/sign-in' : '/people/import'}><UserRoundPlus size={16} aria-hidden="true"/>Import clients</a>
     </header>
-    <div className={styles.workspaceGrid}>
-    <div className={styles.workspaceMain}>
-    <section className={styles.stage} aria-labelledby="report-preview">
-      <svg className={styles.parcels} viewBox="0 0 640 440" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true">
-        <g stroke="currentColor" strokeWidth=".8" opacity=".75">
-          <path d="M93 124 411 4l219 138-318 126zM107 221 424 100l220 141-317 122zM92 317 410 196l220 139-316 123z" opacity=".22"/>
-          <path d="m93 124 14 97-15 96m319-313 13 96-14 96m220-54 14 99-14 94m-318-67 15 95-13 95" opacity=".25"/>
-          <path d="m194 86 215 140m-113-179 217 139m-314 37L517 100m-402 72L443 48"/>
-          <path d="m215 151 96-36 58 38-94 38zM315 265l98-38 63 41-99 38z" opacity=".55"/>
-          <path d="M78 349h76m474-242h-57m12-55v70" opacity=".66"/>
-        </g>
-        <g fill="currentColor"><circle cx="194" cy="86" r="2"/><circle cx="517" cy="100" r="2"/><circle cx="314" cy="458" r="2"/><circle cx="154" cy="349" r="2"/></g>
-      </svg>
-      <div className={styles.copy}>
-        <p className={styles.kicker}>The homeowner report</p>
-        <h2 id="report-preview">See what your clients see.</h2>
-        <p className={styles.dek}>A home-value range, what changed, and the local numbers that put it in context.</p>
-        <a href="/report-preview" className={styles.stageLink}>Open sample report <ArrowUpRight aria-hidden="true" className="size-4"/></a>
-      </div>
-      <div className={styles.art} aria-hidden="true">
-        <div className={styles.sheet}>
-          <div className={styles.sheetHead}><span><House strokeWidth={1.6} className="size-4 text-[#235d49]"/>Cedar &amp; Co. Realty</span><span>Sample report · 01</span></div>
-          <p className={styles.sheetLabel}>Estimated home value</p>
-          <div className={styles.numbers}><span className={styles.price}>$1,485,000</span><span className={styles.delta}>+1.1% vs. prior</span></div>
-          <svg viewBox="0 0 340 75" className={styles.chart} fill="none">
-            <defs><linearGradient id="workspace-sample-fill" x2="0" y2="1"><stop stopColor="#a7d1af" stopOpacity=".65"/><stop offset="1" stopColor="#a7d1af" stopOpacity="0"/></linearGradient></defs>
-            <path d="M0 58H340M0 33H340M0 8H340" stroke="#dbe5df" strokeDasharray="3 4"/>
-            <path d="M2 57 55 46 108 52 164 34 220 37 277 22 338 11V72H2Z" fill="url(#workspace-sample-fill)"/>
-            <path className={styles.trace} pathLength="1" d="M2 57 55 46 108 52 164 34 220 37 277 22 338 11" stroke="#235d49" strokeWidth="1.8" strokeLinejoin="round"/>
-            <circle cx="338" cy="11" r="3" fill="#235d49"/>
-          </svg>
-          <div className={styles.sheetFoot}><span>24 Cedarfield Lane · Oakville</span><span>December 2026</span></div>
+    <div className={styles.layout}>
+      <div className={styles.center}>
+        <div className={styles.overview}>
+          <dl className={styles.metrics} aria-label="Report overview">
+            <div><dt><Mail size={14} aria-hidden="true"/>Reports sent</dt><dd><strong>{num.format(stats.sent)}</strong><small>Last 30 days</small></dd></div>
+            <div><dt><ClipboardCheck size={14} aria-hidden="true"/>Approvals</dt><dd><strong>{num.format(stats.pending)}</strong><small>Awaiting review</small></dd></div>
+            <div><dt><Users size={14} aria-hidden="true"/>Contacts</dt><dd><strong>{num.format(stats.contacts)}</strong><small>Active clients</small></dd></div>
+          </dl>
         </div>
+        <ReportHistory reports={reports} sample={preview}/>
       </div>
-    </section>
-    <section aria-labelledby="delivery" className="mt-6">
-      <h2 id="delivery" className="mb-3 font-serif text-[27px] tracking-tight">Your report activity</h2>
-      <dl className={styles.summary}>
-        <div><dt>Home reports sent</dt><dd>{stats.sent}</dd><p>Last 30 days</p></div>
-        <div><dt>Awaiting approval</dt><dd>{stats.pending}</dd><a href={preview ? "/sign-in" : "/approvals"}>Review approvals</a></div>
-        <div><dt>Active contacts</dt><dd>{stats.contacts}</dd><a href={preview ? "/sign-in" : "/people"}>Manage contacts</a></div>
-      </dl>
-      {!preview && <a href="/today/signals" className="mt-5 inline-block text-sm text-[#53655c] underline underline-offset-4">View client signals</a>}
-    </section>
-    </div>
-    <aside className={styles.activity} aria-labelledby="activity-heading">
-      <header className={styles.activityHeader}><span className={styles.activityMark}><CalendarDays size={17} strokeWidth={1.6} aria-hidden="true"/></span><div><h2 id="activity-heading">Delivery activity</h2><p>Last 30 days</p></div></header>
-      {recent.length ? <ol className={styles.feed}>
-        {recent.map(({ day, count }) => <li key={day}>
-          <Send size={14} aria-hidden="true"/>
-          <div><p>{count} {count === 1 ? 'report' : 'reports'} sent</p><time dateTime={day}>{formatDay.format(new Date(day + 'T12:00:00Z'))}</time></div>
-        </li>)}
-      </ol> : <p className={styles.empty}>No home reports have been sent in the last 30 days.</p>}
-      <div className={styles.review}>
-        <ClipboardCheck size={16} strokeWidth={1.6} aria-hidden="true"/>
-        <div><h3>Homeowner approvals</h3><p>{stats.pending ? `${stats.pending} ${stats.pending === 1 ? 'request' : 'requests'} to review` : 'No requests waiting'}</p>
-          <a href={preview ? "/sign-in" : "/approvals"}>Open approvals <ChevronRight size={13} aria-hidden="true"/></a>
-        </div>
-      </div>
-    </aside>
+      <aside className={styles.rail} aria-labelledby="activity-heading">
+        <div className={styles.sectionHeading}><div><h2 id="activity-heading">Activity</h2><p>Reports and approvals</p></div><CalendarDays size={17} strokeWidth={1.65} aria-hidden="true"/></div>
+        <h3 className={styles.month}>{month.format(date(asOf))}</h3>
+        <ol className={styles.days} aria-label="Reports sent in the past seven days">
+          {days.map(({ day, iso }) => {
+            const sent = countByDay.get(iso) ?? 0;
+            return <li key={iso} aria-label={`${shortDate.format(day)}: ${sent} sent`} aria-current={iso === asOf ? 'date' : undefined}>
+              <span>{weekday.format(day).slice(0, 2)}</span><time dateTime={iso}>{day.getUTCDate()}</time><i data-sent={sent > 0} aria-hidden="true"/>
+            </li>;
+          })}
+        </ol>
+        <section className={styles.railSection} aria-labelledby="recent-heading">
+          <h3 id="recent-heading">Recent sends</h3>
+          {recent.length ? <ol className={styles.recent}>{recent.slice(0, 4).map(({ day, count }) => <li key={day}>
+            <div><time dateTime={day}>{shortDate.format(date(day))}</time><span>{count} {count === 1 ? 'report' : 'reports'} sent</span></div>
+          </li>)}</ol> : <p className={styles.empty}>No recent sends yet.</p>}
+        </section>
+        <section className={styles.railSection} aria-labelledby="review-heading">
+          <h3 id="review-heading">Homeowner approvals</h3>
+          <a className={styles.review} href={approvalLink}><span>{stats.pending ? `${num.format(stats.pending)} to review` : 'No requests waiting'}</span><ChevronRight size={16} aria-hidden="true"/></a>
+        </section>
+        <a className={styles.previewLink} href="/report-preview"><span><strong>Sample homeowner report</strong><small>See what clients receive</small></span><ArrowUpRight size={16} aria-hidden="true"/></a>
+        {!preview && <a className={styles.signalsLink} href="/today/signals">Client signals <ArrowRight size={13} aria-hidden="true"/></a>}
+      </aside>
     </div>
   </main>;
 }

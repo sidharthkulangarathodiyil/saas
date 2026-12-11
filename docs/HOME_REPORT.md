@@ -7,12 +7,12 @@ Brokerages and agents pay to send homeowners one clear, branded valuation and ma
 - `/report-preview` uses fictional data, with no auth, database, worker, or delivery provider involved.
 - Approved homeowners at `/home` see the same design using their existing tenant-scoped valuation history. They do not see the sample market data.
 - The monthly email renderer uses the same hierarchy, an inline-styled layout, and a text fallback. The existing send gate, opt-out links, and routing remain in place.
-- The agent landing screen puts a sample report and delivery counts first, with a left navigation rail and recent delivery activity on the right. The route `/workspace-preview` uses the same shell and fictional activity. The previous client signals screen remains at `/today/signals`.
+- The agent landing screen puts a filterable report ledger and delivery counts first, with navigation on the left and recent sends and approvals on the right. The ledger shows the latest 60 home reports in the 30-day window, and email opens are tracking signals, not delivery confirmation. The route `/workspace-preview` uses the same shell and fictional activity. The previous client signals screen remains at `/today/signals`.
 - Auth screens show a clearly labelled sample report in place of the call dashboard. Authentication itself is unchanged.
 
 ## Visual direction
 
-Keep app chrome white and neutral. Use one cinematic focal panel with directional light, restrained shadows, a custom architectural line graphic, and motion tied to the report. Keep navigation and filters flat, without capsule tabs. Honour reduced-motion preferences. For people, properties and testimonials, use authentic approved photography; never manufacture a client or use unrelated imagery as the subject property. Use original SVG and selective 3D only for abstract graphics.
+Keep app chrome white and neutral. Keep the agent workspace operational: one tight metric strip, a report ledger, a compact activity rail, and a small preview link rather than a promotional hero. Reserve directional light and restrained shadows for places where they help the hierarchy. Keep navigation and filters flat, without capsule tabs. Honour reduced-motion preferences. For people, properties and testimonials, use authentic approved photography; never manufacture a client or use unrelated imagery as the subject property. Use original SVG and selective 3D only for abstract graphics.
 
 ## What still needs to ship
 
