@@ -1,71 +1,66 @@
-import { ArrowRight, ArrowUpRight, CalendarDays, ChevronRight, ClipboardCheck, Mail, Users, UserRoundPlus } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ClipboardCheck, House, Plus } from 'lucide-react';
 import type { SentReport } from './report-history';
 import { ReportAnalytics, type DailyReports } from './report-analytics';
+import { sampleHomeReport } from '@/lib/sample-home-report';
 import styles from './report-workspace.module.css';
 
 const date = (value: string) => new Date(value + 'T12:00:00Z');
 const longDate = new Intl.DateTimeFormat('en-CA', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const month = new Intl.DateTimeFormat('en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-const shortDate = new Intl.DateTimeFormat('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const weekday = new Intl.DateTimeFormat('en-CA', { weekday: 'short', timeZone: 'UTC' });
-const num = new Intl.NumberFormat('en-CA');
+const dateShort = new Intl.DateTimeFormat('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const money = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
 
 type WorkspaceProps = {
-  stats: { sent: number; pending: number; contacts: number };
+  stats: { pending: number };
   recent: DailyReports[];
   reports: SentReport[];
   asOf: string;
   preview?: boolean;
 };
 
+function HomeReportSheet() {
+  const { estimate, address, locality, brokerage, market } = sampleHomeReport;
+  const change = 100 * (estimate.mid / estimate.previous.mid - 1);
+  const min = Math.min(...market.history.map(h => h.value)), max = Math.max(...market.history.map(h => h.value));
+  const points = market.history.map((h, i) => [2 + i * 59, 47 - (h.value - min) / (max - min) * 33]);
+  return <section className={styles.preview} aria-labelledby="preview-heading">
+    <div className={styles.sheetHeading}><h2 id="preview-heading">Homeowner report</h2><span>Sample</span></div>
+    <div className={styles.sheets}>
+      <div className={styles.sheetBack} aria-hidden="true"><span>{month.format(date(estimate.previous.asOf))}</span></div>
+      <article className={styles.sheet} aria-label="Sample report summary">
+        <header><House size={14} strokeWidth={1.7} aria-hidden="true"/>{brokerage}<time dateTime={estimate.asOf}>{month.format(date(estimate.asOf))}</time></header>
+        <p className={styles.property}>{address}<span>{locality}</span></p>
+        <p className={styles.sheetLabel}>Estimated market value</p>
+        <p className={styles.sheetValue}>{money.format(estimate.mid)}</p>
+        <p className={styles.sheetRange}>{money.format(estimate.low)} – {money.format(estimate.high)}</p>
+        <div className={styles.sheetChange}><strong>+{change.toFixed(1)}%</strong><span>since {dateShort.format(date(estimate.previous.asOf))}</span></div>
+        <svg className={styles.sheetChart} viewBox="0 0 300 53" role="img" aria-label="Sample neighbourhood trend, June through November">
+          <path d="M2 12H297M2 31H297M2 50H297" stroke="#9dada3" opacity=".38" strokeDasharray="3 5"/>
+          <polyline points={points.map(p=>p.join(',')).join(' ')} stroke="#356a54" strokeWidth="1.8" strokeLinejoin="round" fill="none"/>
+          <circle cx="297" cy={points.at(-1)?.[1]} r="3.5" fill="#356a54"/>
+        </svg>
+        <footer><span>Neighbourhood median sold price</span><span>Jun–Nov</span></footer>
+      </article>
+    </div>
+    <a className={styles.openReport} href="/report-preview">Open sample report <ArrowUpRight size={16} aria-hidden="true"/></a>
+  </section>;
+}
+
 export function ReportWorkspace({ stats, recent, reports, asOf, preview = false }: WorkspaceProps) {
-  const days = Array.from({length: 7}, (_, i) => {
-    const day = date(asOf);
-    day.setUTCDate(day.getUTCDate() + i - 6);
-    return { day, iso: day.toISOString().slice(0, 10) };
-  });
-  const countByDay = new Map(recent.map(({ day, count }) => [day, count]));
   const approvalLink = preview ? '/sign-in' : '/approvals';
   return <main className={styles.workspace}>
     <header className={styles.top}>
-      <div><p>{longDate.format(date(asOf))}{preview ? ' · Sample workspace' : ''}</p><h1>Home reports</h1></div>
-      <a className={styles.primary} href={preview ? '/sign-in' : '/people/import'}><UserRoundPlus size={16} aria-hidden="true"/>Import clients</a>
-    </header>
-    <div className={styles.layout}>
-      <div className={styles.center}>
-        <div className={styles.overview}>
-          <dl className={styles.metrics} aria-label="Report overview">
-            <div><dt><Mail size={14} aria-hidden="true"/>Reports sent</dt><dd><strong>{num.format(stats.sent)}</strong><small>Last 30 days</small></dd></div>
-            <div><dt><ClipboardCheck size={14} aria-hidden="true"/>Approvals</dt><dd><strong>{num.format(stats.pending)}</strong><small>Awaiting review</small></dd></div>
-            <div><dt><Users size={14} aria-hidden="true"/>Contacts</dt><dd><strong>{num.format(stats.contacts)}</strong><small>Active clients</small></dd></div>
-          </dl>
-        </div>
-        <ReportAnalytics days={recent} asOf={asOf} reports={reports} sample={preview}/>
+      <div><p>{longDate.format(date(asOf))}{preview ? ' · Sample workspace' : ''}</p><h1>Report desk</h1></div>
+      <div className={styles.topActions}>
+        <a className={styles.mobilePreview} href="/report-preview">Sample report <ArrowUpRight size={14} aria-hidden="true"/></a>
+        <a className={styles.primary} href={preview ? '/sign-in' : '/people/import'} title="Import homeowner contacts"><Plus size={17} aria-hidden="true"/>Add homeowners</a>
       </div>
-      <aside className={styles.rail} aria-labelledby="activity-heading">
-        <div className={styles.sectionHeading}><div><h2 id="activity-heading">Activity</h2><p>Reports and approvals</p></div><CalendarDays size={17} strokeWidth={1.65} aria-hidden="true"/></div>
-        <h3 className={styles.month}>{month.format(date(asOf))}</h3>
-        <ol className={styles.days} aria-label="Reports sent in the past seven days">
-          {days.map(({ day, iso }) => {
-            const sent = countByDay.get(iso) ?? 0;
-            return <li key={iso} aria-label={`${shortDate.format(day)}: ${sent} sent`} aria-current={iso === asOf ? 'date' : undefined}>
-              <span>{weekday.format(day).slice(0, 2)}</span><time dateTime={iso}>{day.getUTCDate()}</time><i data-sent={sent > 0} aria-hidden="true"/>
-            </li>;
-          })}
-        </ol>
-        <section className={styles.railSection} aria-labelledby="recent-heading">
-          <h3 id="recent-heading">Recent sends</h3>
-          {recent.length ? <ol className={styles.recent}>{recent.slice(0, 4).map(({ day, count }) => <li key={day}>
-            <div><time dateTime={day}>{shortDate.format(date(day))}</time><span>{count} {count === 1 ? 'report' : 'reports'} sent</span></div>
-          </li>)}</ol> : <p className={styles.empty}>No recent sends yet.</p>}
-        </section>
-        <section className={styles.railSection} aria-labelledby="review-heading">
-          <h3 id="review-heading">Homeowner approvals</h3>
-          <a className={styles.review} href={approvalLink}><span>{stats.pending ? `${num.format(stats.pending)} to review` : 'No requests waiting'}</span><ChevronRight size={16} aria-hidden="true"/></a>
-        </section>
-        <a className={styles.previewLink} href="/report-preview"><span><strong>Sample homeowner report</strong><small>See what clients receive</small></span><ArrowUpRight size={16} aria-hidden="true"/></a>
-        {!preview && <a className={styles.signalsLink} href="/today/signals">Client signals <ArrowRight size={13} aria-hidden="true"/></a>}
-      </aside>
-    </div>
+    </header>
+    <ReportAnalytics days={recent} asOf={asOf} reports={reports} sample={preview} approvals={<section className={styles.approvals} aria-labelledby="approvals-heading">
+      <div className={styles.reviewTitle}><span className={styles.reviewIcon}><ClipboardCheck size={19} strokeWidth={1.65} aria-hidden="true"/></span>
+        <div><p>Needs attention</p><h2 id="approvals-heading">Homeowner approvals</h2></div></div>
+      <p className={styles.reviewCount}>{stats.pending ? <><strong>{stats.pending}</strong> {stats.pending === 1 ? 'homeowner is' : 'homeowners are'} waiting for review.</> : 'No homeowners are waiting for review.'}</p>
+      <a className={styles.reviewLink} href={approvalLink}>Open approvals <ArrowRight size={15} aria-hidden="true"/></a>
+    </section>} previewPanel={<HomeReportSheet/>}/>
   </main>;
 }

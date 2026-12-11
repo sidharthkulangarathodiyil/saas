@@ -5,22 +5,19 @@ import { ReportWorkspace } from '@/components/keyline/report-workspace';
 export const metadata: Metadata = { title: 'Sample agent workspace | Keyline', robots: { index: false, follow: false } };
 
 export default function WorkspacePreview() {
-  const reports = [
-    {name: 'Morgan Ellis', sentOn: '2026-12-10', opened: true},
-    {name: 'Priya Shah', sentOn: '2026-12-10', opened: false},
-    {name: 'Jordan Reid', sentOn: '2026-12-09', opened: true},
-    {name: 'Maya Patel', sentOn: '2026-12-09', opened: true},
-    {name: 'Jamie Wilson', sentOn: '2026-12-08', opened: false},
-    {name: 'Taylor Bennett', sentOn: '2026-12-08', opened: false},
-    {name: 'Robin Clarke', sentOn: '2026-12-07', opened: true},
-  ].map((report, i) => ({...report, id: `sample-${i}`, contactId: `sample-${i}`}));
-  const counts = [1,0,2,0,4,2,0,3,1,4,0,2,3,1,0,5,1,2,0,4,6,4,2,3,8,0,8,11,18,24];
+  const counts = [3,5,4,7,11,8,5,9,13,17,10,8,12,9,14,18,13,8,5,10,12,16,11,8,7,12,9,13,17,21];
   const recent = counts.map((count, i) => {
     const d = new Date('2026-12-10T12:00:00Z');
     d.setUTCDate(d.getUTCDate() + i - (counts.length-1));
     return { day: d.toISOString().slice(0,10), count, opened: Math.round(count * (.34 + (i % 5) * .082)) };
   }).reverse().filter(row => row.count > 0);
+  const first = ['Morgan', 'Priya', 'Jordan', 'Maya', 'Jamie', 'Taylor', 'Robin', 'Avery', 'Casey', 'Nadia'];
+  const last = ['Ellis', 'Shah', 'Reid', 'Patel', 'Wilson', 'Bennett', 'Clarke', 'Nguyen', 'Martin', 'Singh'];
+  const reports = recent.flatMap((row, dayIndex) => Array.from({length: Math.min(row.count, 20)}, (_, i) => {
+    const id = `sample-${dayIndex}-${i}`;
+    return { id, contactId: id, name: `${first[(i + dayIndex) % first.length]} ${last[(i + 3 * dayIndex + Math.floor(i/10)) % last.length]}`, sentOn: row.day, opened: ((row.count * 2 + dayIndex * 3 + 2 - i) % row.count) < row.opened };
+  }));
   return <AppShell sample user={{ name: 'Alex Chen', email: 'Sample workspace', isBroker: true, demo: false, inbox: 2, approvals: 4 }}>
-    <ReportWorkspace preview asOf="2026-12-10" reports={reports} stats={{ sent: counts.reduce((a,b)=>a+b,0), pending: 4, contacts: 143 }} recent={recent}/>
+    <ReportWorkspace preview asOf="2026-12-10" reports={reports} stats={{ pending: 4 }} recent={recent}/>
   </AppShell>;
 }

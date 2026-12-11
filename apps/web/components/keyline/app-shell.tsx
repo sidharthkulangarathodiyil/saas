@@ -67,6 +67,24 @@ function Nav({ user, onNavigate, sample }: { user: ShellUser; onNavigate?: () =>
   );
 }
 
+function StudioNav({ user, sample }: { user: ShellUser; sample?: boolean }) {
+  const items = [
+    { href: sample ? '/workspace-preview' : '/today', label: 'Home reports', icon: House, active: true },
+    { href: '/people', label: 'Homeowners', icon: Users, active: false },
+    { href: '/approvals', label: 'Approvals', icon: CheckCheck, active: false },
+    { href: '/inbox', label: 'Replies', icon: Inbox, active: false },
+  ];
+  return <>
+    <nav aria-label="Report desk navigation" className={studio.dock}>
+      {items.map(({ href, label, icon: Icon, active }) => <Link key={href} href={href} title={label} aria-label={label} aria-current={active ? 'page' : undefined}>
+        <Icon size={18} strokeWidth={1.75} aria-hidden="true"/>
+        {label === 'Approvals' && user.approvals > 0 ? <i aria-hidden="true"/> : null}
+      </Link>)}
+    </nav>
+    <Link href="/me" aria-label="Settings" title="Settings" className={studio.settings}><UserRound size={18} strokeWidth={1.75} aria-hidden="true"/></Link>
+  </>;
+}
+
 function Brand({ sample }: { sample?: boolean }) {
   return (
     <Link data-studio-part="brand" href={sample ? "/workspace-preview" : "/today"} className="flex items-center gap-2.5 px-3" aria-label="Keyline home">
@@ -82,9 +100,9 @@ export function AppShell({ user, children, sample }: { user: ShellUser; children
   return (
     <div className={cn("min-h-dvh bg-background md:grid md:grid-cols-[190px_minmax(0,1fr)] xl:grid-cols-[212px_minmax(0,1fr)]", darkWorkspace && studio.studio)}>
       {/* Sidebar (desktop) */}
-      <aside data-studio-part="sidebar" className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-border bg-[#f8faf8] px-3 py-5 md:flex">
+      <aside data-studio-part="sidebar" data-studio-desktop className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-border bg-[#f8faf8] px-3 py-5 md:flex">
         <Brand sample={sample} />
-        <Nav user={user} sample={sample} />
+        {darkWorkspace ? <StudioNav user={user} sample={sample} /> : <Nav user={user} sample={sample} />}
         {user.demo ? <p className="mx-3 mt-auto rounded-md bg-warning-soft px-3 py-2 text-xs text-warning ring-1 ring-inset ring-warning/20">Demo account. Nothing you send leaves the server.</p> : null}
       </aside>
 

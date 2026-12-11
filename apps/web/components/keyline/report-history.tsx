@@ -16,7 +16,7 @@ export function ReportHistory({ reports, sample, selectedDay, firstDay, onSelect
   const matching = windowReports.filter(row => (!selectedDay || row.sentOn === selectedDay) && (!opened || row.opened) && row.name.toLocaleLowerCase('en-CA').includes(query.trim().toLocaleLowerCase('en-CA')));
   const displayed = expanded ? matching : matching.slice(0, 6);
   return <section aria-labelledby="reports-heading" className={styles.history}>
-    <div className={styles.sectionHeading}><div><h2 id="reports-heading">Report history</h2><p>Latest home reports in the selected period.</p></div>
+    <div className={styles.sectionHeading}><div><h2 id="reports-heading">Report history</h2><p>Latest 20 reports per day in the selected period.</p></div>
       <label className={styles.reportSearch}><Search size={15} aria-hidden="true"/><input aria-label="Filter sent reports by client" placeholder="Find a client" value={query} onChange={event => { setQuery(event.target.value); setExpanded(false); }}/></label>
     </div>
     <div className={styles.filters} aria-label="Filter report history">
