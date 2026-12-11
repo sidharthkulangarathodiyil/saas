@@ -1,5 +1,7 @@
 /** Me: who you're signed in as, and the way to your team, billing and compliance. */
 import { headers } from 'next/headers';
+import { withOrg } from '@keyline/db';
+import { CopyLink } from '@/components/keyline/copy-link';
 import { Users, CreditCard, ShieldCheck, ChevronRight, Database, KeyRound, Palette } from 'lucide-react';
 import { auth } from '@/lib/auth';
 import { requireActor } from '@/lib/session';
@@ -17,7 +19,11 @@ const LINKS = [
 ] as const;
 
 export default async function MePage() {
-  await requireActor();
+  const actor = await requireActor();
+  const handle = await withOrg(actor.orgId, async tx => (await tx.query<{handle:string|null}>(
+    'select handle from memberships where org_id=$1 and user_id=$2',[actor.orgId,actor.userId])).rows[0]?.handle);
+  const base = (process.env.APP_BASE_URL ?? '').replace(/\/$/,'');
+  const publicUrl = handle && base ? `${base}/${handle}` : null;
   const session = await auth.api.getSession({ headers: await headers() });
   const user = session?.user;
   return (
@@ -31,6 +37,11 @@ export default async function MePage() {
           </a>
         ))}
       </Card>
+      {publicUrl && <section className="grid justify-items-start gap-2 border-t border-border pt-4">
+        <h2 className="font-semibold">Homeowner signup link</h2>
+        <p className="text-sm text-muted-foreground">Homeowners can request access and choose their report preferences.</p>
+        <CopyLink url={publicUrl}/>
+      </section>}
       <div><SignOutButton /></div>
     </Page>
   );

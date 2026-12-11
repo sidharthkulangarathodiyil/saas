@@ -28,12 +28,19 @@ export default async function People({ searchParams }: { searchParams: Promise<{
     return { rows: r.rows, dupes: d.rows };
   });
   return (
-    <Page title="People" subtitle={`${rows.length}${rows.length === 200 ? '+' : ''} in your book`} width="lg"
+    <Page title="Clients" subtitle={`${rows.length}${rows.length === 200 ? '+' : ''} in your book`} width="lg"
       actions={<Button asChild variant="primary"><a href="/people/import"><Upload />Import</a></Button>}>
+      <details className="text-sm">
+        <summary className="w-fit cursor-pointer font-medium">Client tools</summary>
+        <nav aria-label="Client tools" className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-muted-foreground">
+          {([['/people/matching','Home matches'],['/valuations','Valuations'],['/equity','Equity'],['/consent','Permissions'],['/mail','Mail'],['/send/print','Print materials']] as const).map(([href,label])=>
+            <a key={href} href={href} className="underline underline-offset-4 hover:text-foreground">{label}</a>)}
+        </nav>
+      </details>
       <form className="relative">
         <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
-        <Input name="q" defaultValue={q} placeholder="Search name, email or phone" aria-label="Search people" className="pl-12 pr-16" />
-        <span className="kbd absolute right-3 top-1/2 -translate-y-1/2">⌘K</span>
+        <Input name="q" defaultValue={q} placeholder="Search name, email or phone" aria-label="Search people" className="pl-12" />
+
       </form>
       {dupes.length ? (
         <div className="grid gap-2">

@@ -10,7 +10,7 @@ import { Page, Empty } from '@/components/keyline/page';
 import { Card, CardRow } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { reconcileUnknownReport, retryRejectedReport, setHomeReports } from './report-actions';
+import { reconcileUnknownReport, retryRejectedReport } from './report-actions';
 
 interface Row {
   id: string; first_name: string | null; last_name: string | null; email: string | null; mobile_e164: string | null; phone_e164: string | null;
@@ -28,8 +28,6 @@ export default async function ConsentPage() {
   const today = toISODate(new Date());
   const manage = ['agent','team_lead','broker_of_record'].includes(actor.role);
   const delivery = await withOrg(actor.orgId,async tx=>{
-    const enabled=(await tx.query<{enabled:boolean}>(`select owners_home_report and enabled_at is not null as enabled
-      from auto_report_settings where org_id=$1 and user_id=$2`,[actor.orgId,book])).rows[0]?.enabled===true;
     const issues=(await tx.query<{id:string;name:string;state:string;channel:string;day:string}>(`select r.id::text,
       coalesce(nullif(concat_ws(' ',c.first_name,c.last_name),''),'Homeowner') as name,r.delivery_state as state,
       r.delivery_channel as channel,r.sent_at::date::text as day
@@ -37,7 +35,7 @@ export default async function ConsentPage() {
       where r.org_id=$1 and c.assigned_user_id=$2 and r.delivery_state in ('unknown','rejected','retryable','legacy_unknown')
         and (r.delivery_state<>'legacy_unknown' or r.sent_at>now()-interval '90 days')
       order by r.sent_at desc limit 50`,[actor.orgId,book])).rows;
-    return {enabled,issues};
+    return {issues};
   });
 
   const rows = await withOrg(actor.orgId, async (tx) => (await tx.query<Row>(
@@ -98,16 +96,9 @@ export default async function ConsentPage() {
   const total = ok.length + soon.length + recover.length;
   return (
     <Page title="Who you can contact" subtitle={total ? `${ok.length + soon.length} of ${rows.length} people can get your emails or texts today.` : undefined}>
-      <Card className="grid gap-3 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3"><div>
-          <h2 className="text-lg font-semibold">Automatic home reports</h2>
-          <p className="text-sm text-muted-foreground">{delivery.enabled ? 'Enabled for verified homes with an available estimate and channel consent.' : 'Paused until explicitly enabled. Preview the report and check consent first.'}</p>
-        </div>{manage && <form action={setHomeReports}>
-          <Button type="submit" name="intent" value={delivery.enabled ? 'pause' : 'enable'}>{delivery.enabled ? 'Pause reports' : 'Enable reports'}</Button>
-        </form>}</div>
-        <a href="/me/email" className="text-sm underline underline-offset-4">Preview your email</a>
-      </Card>
-      {delivery.issues.length > 0 && <Card className="grid gap-3 p-5">
+      <a href="/people/reports#delivery" className="w-fit text-sm font-medium underline underline-offset-4">Manage automatic home reports</a>
+      <div id="delivery-issues" className="scroll-mt-20">
+      {delivery.issues.length > 0 ? <Card className="grid gap-3 p-5">
         <div><h2 className="text-lg font-semibold">Report delivery issues</h2><p className="text-sm text-muted-foreground">Uncertain sends are held to prevent duplicate reports. Check the provider log before resolving a hold.</p></div>
         <ul className="divide-y divide-border">{delivery.issues.map(row=><li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
           <div><p className="font-medium">{row.name} · {row.channel.toUpperCase()}</p>
@@ -130,7 +121,8 @@ export default async function ConsentPage() {
             </form>
           </details>}
         </li>)}</ul>
-      </Card>}
+      </Card> : <p className="text-sm text-muted-foreground">No report delivery issues recorded.</p>}
+      </div>
       {total === 0 ? (
         <Empty art="calendar" title="Nobody to show yet" line="Once you add people, you'll see here who you can email or text, and who needs a call or postcard first." />
       ) : (

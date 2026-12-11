@@ -34,7 +34,7 @@ export async function runMonthlyReports(db: pg.Pool): Promise<number> {
       from memberships m join users u on u.id=m.user_id join organizations o on o.id=m.org_id
       join auto_report_settings a on a.org_id=m.org_id and a.user_id=m.user_id
       left join sending_health h on h.org_id=m.org_id and h.user_id=m.user_id
-      where m.keyline_role in ('agent','team_lead','broker_of_record') and o.suspended_at is null
+      where m.keyline_role in ('agent','team_lead','broker_of_record') and o.suspended_at is null and o.is_demo is not true
         and a.owners_home_report and a.enabled_at is not null and org_has_feed(m.org_id,'dla',m.user_id)
         and not exists (select 1 from subscriptions sb where sb.org_id=m.org_id and sb.payment_failed_at < now()-interval '7 days')`)).rows;
 

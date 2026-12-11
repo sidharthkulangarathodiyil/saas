@@ -38,6 +38,7 @@ const nextConfig = {
   serverExternalPackages: ['pg', '@keyline/db'],
   experimental: {
     serverActions: {
+      bodySizeLimit: '6mb',
       allowedOrigins: [appDomain, `www.${appDomain}`, `https://${appDomain}`],
     },
   },

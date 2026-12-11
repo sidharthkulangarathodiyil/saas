@@ -12,7 +12,8 @@ const MAX_ROWS = 5000;
 
 export type ImportState =
   | { step: 'idle' }
-  | { step: 'ask_day_first'; fileText: string }
+  | { step: 'ask_day_first' }
+  | { step: 'review'; added: number; addresses: number; dated: number; problems: ImportPlan['problems']; duplicatesInFile: number; dayFirst: 'yes' | 'no' | null; examples: { name: string; address: string | null }[] }
   | { step: 'done'; saved: number; skippedExisting: number; problems: ImportPlan['problems']; duplicatesInFile: number }
   | { step: 'error'; message: string };
 
@@ -20,9 +21,9 @@ export async function runImport(_prev: ImportState, form: FormData): Promise<Imp
   const actor = await requireActor();
   if (!can(actor, 'people.import')) return { step: 'error', message: "You can't import people on this account." };
 
-  let text = String(form.get('fileText') ?? '');
+  let text = '';
   const file = form.get('file');
-  if (!text && file instanceof File) {
+  if (file instanceof File) {
     if (file.size > MAX_BYTES) return { step: 'error', message: 'That file is over 5 MB. Split it and try again.' };
     if (!/\.(csv|txt)$/i.test(file.name)) return { step: 'error', message: 'Save the file as CSV first (Excel: File → Save as → CSV).' };
     text = await file.text();
@@ -32,8 +33,18 @@ export async function runImport(_prev: ImportState, form: FormData): Promise<Imp
   const dayFirstRaw = form.get('dayFirst');
   const dayFirst = dayFirstRaw === 'yes' ? true : dayFirstRaw === 'no' ? false : undefined;
   const plan = planImport(text, dayFirst === undefined ? {} : { dayFirst });
-  if (plan.needsDayFirst && dayFirst === undefined) return { step: 'ask_day_first', fileText: text };
+  if (plan.needsDayFirst && dayFirst === undefined) return { step: 'ask_day_first' };
   if (plan.ready.length > MAX_ROWS) return { step: 'error', message: `Up to ${MAX_ROWS} people per file.` };
+
+  if (form.get('intent') !== 'save') return {
+    step: 'review', added: plan.ready.length, addresses: plan.ready.filter(p=>p.address).length,
+    dated: plan.ready.filter(p=>p.closingDate).length, duplicatesInFile: plan.duplicatesInFile,
+    problems: plan.problems.map(({line, field, message})=>({line, field, message})),
+    dayFirst: dayFirstRaw === 'yes' || dayFirstRaw === 'no' ? dayFirstRaw : null,
+    examples: plan.ready.slice(0,4).map(p=>({name:[p.firstName,p.lastName].filter(Boolean).join(' ') || p.email || 'Client',address:p.address ?? null})),
+  };
+  if (!plan.ready.length) return { step: 'error', message: 'No rows can be imported. Check the file and try again.' };
+  const recordTransactions = form.get('pastTransactions') === 'yes';
 
   const room = await withOrg(actor.orgId, async (tx) => {
     const r = (await tx.query<{ limit: number | null; used: string }>(
@@ -61,10 +72,10 @@ export async function runImport(_prev: ImportState, form: FormData): Promise<Imp
       const id = c.rows[0]?.id;
       if (!id) { skipped++; continue; }
       saved++;
-      if (p.consentBasis && p.closingDate) {
+      if (recordTransactions && p.consentBasis && p.closingDate) {
         await tx.query(
           `insert into consents (org_id, contact_id, channel, basis, basis_date, evidence)
-           values ($1,$2,'all',$3,$4,$5)`,
+           values ($1,$2,'email',$3,$4,$5)`,
           [actor.orgId, id, p.consentBasis, p.closingDate,
            JSON.stringify({ source: 'csv_import', import_id: importId, line: p.line, recorded_by: actor.userId, purchase_price: p.purchasePrice ?? null })]);
       }

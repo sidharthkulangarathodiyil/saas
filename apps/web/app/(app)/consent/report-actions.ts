@@ -3,16 +3,24 @@
 import { revalidatePath } from 'next/cache';
 import { withOrg } from '@keyline/db';
 import { requireActor } from '@/lib/session';
+import { loadReportWorkflow } from '@/lib/report-workflow-query';
 
 function canManageReports(role: string) {
   return ['agent','team_lead','broker_of_record'].includes(role);
 }
 
-export async function setHomeReports(form: FormData) {
+export async function setHomeReports(_previous: { message: string }, form: FormData) {
   const actor = await requireActor();
   const intent = form.get('intent');
-  if (!canManageReports(actor.role) || (intent !== 'enable' && intent !== 'pause')) return;
+  if (!canManageReports(actor.role) || (intent !== 'enable' && intent !== 'pause')) return { message: 'You cannot change report delivery.' };
   const enabled = intent === 'enable';
+  if (enabled) {
+    if (form.get('confirmed') !== 'yes') return { message: 'Review the report and confirm to enable delivery.' };
+    const { settings, clients } = await loadReportWorkflow(actor);
+    if (settings.demo || !settings.live || settings.pause || !clients.some(c => c.stage === 'ready')) {
+      return { message: 'Delivery is not ready. Check the property connection and client list.' };
+    }
+  }
   await withOrg(actor.orgId,async tx=>{
     await tx.query(`insert into auto_report_settings(org_id,user_id,owners_home_report,enabled_at)
       values($1,$2,$3,case when $3 then now() end) on conflict(org_id,user_id) do update
@@ -22,6 +30,8 @@ export async function setHomeReports(form: FormData) {
   });
   revalidatePath('/consent');
   revalidatePath('/today');
+  revalidatePath('/people/reports');
+  return { message: enabled ? 'Automatic delivery is on.' : 'Automatic delivery paused.' };
 }
 
 export async function retryRejectedReport(form: FormData) {
@@ -37,6 +47,7 @@ export async function retryRejectedReport(form: FormData) {
   });
   revalidatePath('/consent');
   revalidatePath('/today');
+  revalidatePath('/people/reports');
 }
 
 /** Reconcile only after the signed-in owner has checked the provider's own logs. */
@@ -71,4 +82,5 @@ export async function reconcileUnknownReport(form: FormData) {
   });
   revalidatePath('/consent');
   revalidatePath('/today');
+  revalidatePath('/people/reports');
 }

@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import {
-  Sun, Users, Inbox, Mail, Landmark, Calculator, ShieldCheck, CheckCheck, Building2, UserRound, KeyRound, Search, Menu, X, ArrowRightLeft, type LucideIcon,
+  Sun, Users, Inbox, House, CheckCheck, Building2, UserRound, KeyRound, Search, Menu, X, ArrowRightLeft, type LucideIcon,
 } from 'lucide-react';
 import { Orb } from './orb';
 import { cn } from '@/lib/utils';
@@ -21,15 +21,12 @@ function sections(u: ShellUser): { label: string; items: Item[] }[] {
   return [
     { label: 'Work', items: [
       { href: '/today', label: 'Today', icon: Sun },
+      { href: '/people/reports', label: 'Home reports', icon: House },
       { href: '/inbox', label: 'Replies', icon: Inbox, count: u.inbox },
       { href: '/approvals', label: 'New homeowners', icon: CheckCheck, count: u.approvals },
     ] },
     { label: 'Clients', items: [
-      { href: '/people', label: 'People', icon: Users },
-      { href: '/valuations', label: 'Valuations', icon: Calculator },
-      { href: '/equity', label: 'Equity', icon: Landmark },
-      { href: '/consent', label: 'Who you can contact', icon: ShieldCheck },
-      { href: '/mail', label: 'Mail', icon: Mail },
+      { href: '/people', label: 'Clients', icon: Users },
     ] },
     ...(u.isBroker ? [{ label: 'Brokerage', items: [{ href: '/broker', label: 'Brokerage console', icon: Building2 }] }] : []),
     { label: 'Account', items: [

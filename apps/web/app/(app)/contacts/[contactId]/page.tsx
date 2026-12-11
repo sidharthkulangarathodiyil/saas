@@ -152,7 +152,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   } : null;
 
   return (
-    <Page title={name} width="lg" back={{ href: "/people", label: "People" }}
+    <Page title={name} width="lg" back={{ href: "/people", label: "Clients" }}
       actions={data.canReview ? <a href={`/valuations/new?contact=${contactId}`} className="inline-flex h-10 items-center gap-2 rounded-md bg-card px-4 text-sm font-medium shadow-xs ring-1 ring-inset ring-border transition-colors hover:bg-muted"><Calculator className="size-4" />Prepare valuation</a> : undefined}>
       {data.sold ? <HomeSoldSheet eventId={data.sold.id} contactId={contactId} firstName={data.c.first_name ?? 'They'} /> : null}
 
@@ -167,7 +167,8 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
 
       {profile ? <HomeProfile d={profile} /> : (
         <div className="flex items-center gap-4 rounded-xl bg-muted/50 p-6 ring-1 ring-inset ring-border/60"><Orb size={36} mood="thinking" />
-          <div><div className="font-semibold">Finding {first}&apos;s home</div><p className="text-[15px] text-muted-foreground">We match their address to the board record, then pull the home details, purchase history and nearby sales.</p></div></div>)}
+          <div><div className="font-semibold">No verified home shown</div><p className="text-sm text-muted-foreground">Check whether this client needs an address or a match review.</p>
+            <a className="mt-2 inline-block text-sm font-medium underline underline-offset-4" href={`/people/matching?focus=${contactId}#home-${contactId}`}>Check their home match</a></div></div>)}
       {data.canEdit ? <BirthdayForm contactId={contactId} value={data.c.birthday} firstName={first} /> : null}
 
       {data.canEdit ? <Composer contactId={contactId} firstName={first} agentFirst={data.agent.split(' ')[0] ?? ''}

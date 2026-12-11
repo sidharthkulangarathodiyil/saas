@@ -51,3 +51,5 @@ export * from './accounts/onboarding.js';
 export * from './insights/home.js';
 
 export * from './accounts/workspace.js';
+
+export * from './reports/workflow.js';
