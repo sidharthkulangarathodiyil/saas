@@ -1,13 +1,16 @@
-import { ArrowUpRight, House, Send, UserRoundPlus } from 'lucide-react';
+import { ArrowUpRight, House, Send, UserRoundPlus, CalendarDays, ChevronRight, ClipboardCheck } from 'lucide-react';
 import styles from './report-workspace.module.css';
 
-export function ReportWorkspace({ stats, last, preview = false }: { stats: { sent: number; pending: number; contacts: number }; last: string | null; preview?: boolean }) {
-  return <main className="mx-auto max-w-6xl px-5 py-9 text-[#192820] md:px-10 md:py-14">
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#dbe5df] pb-6">
+const formatDay = new Intl.DateTimeFormat('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+export function ReportWorkspace({ stats, recent, preview = false }: { stats: { sent: number; pending: number; contacts: number }; recent: { day: string; count: number }[]; preview?: boolean }) {
+  return <main className="mx-auto max-w-[1440px] px-4 py-6 text-[#192820] sm:px-6 lg:py-9 xl:px-8">
+    <header className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-[#dbe5df] pb-5">
       <div><p className="text-[11px] font-bold tracking-[.17em] uppercase text-[#235d49]">{preview ? 'Sample agent workspace' : 'Agent workspace'}</p>
-        <h1 className="mt-2 font-serif text-[clamp(39px,6vw,65px)] leading-none tracking-tight">Home reports.</h1></div>
+        <h1 className="mt-2 font-serif text-[clamp(36px,4.9vw,57px)] leading-none tracking-tight">Home reports.</h1></div>
       <a href={preview ? "/sign-in" : "/people/import"} className="flex items-center gap-2 rounded-sm bg-[#235d49] px-4 py-3 text-sm font-semibold text-white shadow-[0_2px_5px_#19282028,inset_0_1px_0_#ffffff28] hover:bg-[#184334]"><UserRoundPlus className="size-4"/>Import clients</a>
     </header>
+    <div className={styles.workspaceGrid}>
+    <div className={styles.workspaceMain}>
     <section className={styles.stage} aria-labelledby="report-preview">
       <svg className={styles.parcels} viewBox="0 0 640 440" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true">
         <g stroke="currentColor" strokeWidth=".8" opacity=".75">
@@ -41,15 +44,31 @@ export function ReportWorkspace({ stats, last, preview = false }: { stats: { sen
         </div>
       </div>
     </section>
-    <section aria-labelledby="delivery" className="mt-9">
-      <h2 id="delivery" className="mb-3 font-serif text-3xl tracking-tight">Delivery at a glance</h2>
-      <dl className="grid border-y border-[#dbe5df] sm:grid-cols-3">
-        <div className="border-b border-[#dbe5df] py-4 sm:border-b-0"><dt className="text-sm text-[#53655c]">Home reports sent · last 30 days</dt><dd className="mt-1 text-3xl font-semibold tabular-nums">{stats.sent}</dd></div>
-        <div className="border-b border-[#dbe5df] py-4 sm:border-b-0 sm:border-l sm:pl-5"><dt className="text-sm text-[#53655c]">Homeowners awaiting approval</dt><dd className="mt-1 text-3xl font-semibold tabular-nums">{stats.pending}</dd><a href={preview ? "/sign-in" : "/approvals"} className="text-sm font-medium text-[#235d49] underline underline-offset-4">Review approvals</a></div>
-        <div className="py-4 sm:border-l sm:border-[#dbe5df] sm:pl-5"><dt className="text-sm text-[#53655c]">Active contacts</dt><dd className="mt-1 text-3xl font-semibold tabular-nums">{stats.contacts}</dd><a href={preview ? "/sign-in" : "/people"} className="text-sm font-medium text-[#235d49] underline underline-offset-4">Manage contacts</a></div>
+    <section aria-labelledby="delivery" className="mt-6">
+      <h2 id="delivery" className="mb-3 font-serif text-[27px] tracking-tight">Your report activity</h2>
+      <dl className={styles.summary}>
+        <div><dt>Home reports sent</dt><dd>{stats.sent}</dd><p>Last 30 days</p></div>
+        <div><dt>Awaiting approval</dt><dd>{stats.pending}</dd><a href={preview ? "/sign-in" : "/approvals"}>Review approvals</a></div>
+        <div><dt>Active contacts</dt><dd>{stats.contacts}</dd><a href={preview ? "/sign-in" : "/people"}>Manage contacts</a></div>
       </dl>
-      <p className="mt-4 flex items-center gap-2 text-sm text-[#53655c]"><Send className="size-4"/>{last ? `Last report sent ${last}` : 'No home reports have been sent yet.'}</p>
-      {!preview && <a href="/today/signals" className="mt-6 inline-block text-sm text-[#53655c] underline underline-offset-4">View client signals</a>}
+      {!preview && <a href="/today/signals" className="mt-5 inline-block text-sm text-[#53655c] underline underline-offset-4">View client signals</a>}
     </section>
+    </div>
+    <aside className={styles.activity} aria-labelledby="activity-heading">
+      <header className={styles.activityHeader}><span className={styles.activityMark}><CalendarDays size={17} strokeWidth={1.6} aria-hidden="true"/></span><div><h2 id="activity-heading">Delivery activity</h2><p>Last 30 days</p></div></header>
+      {recent.length ? <ol className={styles.feed}>
+        {recent.map(({ day, count }) => <li key={day}>
+          <Send size={14} aria-hidden="true"/>
+          <div><p>{count} {count === 1 ? 'report' : 'reports'} sent</p><time dateTime={day}>{formatDay.format(new Date(day + 'T12:00:00Z'))}</time></div>
+        </li>)}
+      </ol> : <p className={styles.empty}>No home reports have been sent in the last 30 days.</p>}
+      <div className={styles.review}>
+        <ClipboardCheck size={16} strokeWidth={1.6} aria-hidden="true"/>
+        <div><h3>Homeowner approvals</h3><p>{stats.pending ? `${stats.pending} ${stats.pending === 1 ? 'request' : 'requests'} to review` : 'No requests waiting'}</p>
+          <a href={preview ? "/sign-in" : "/approvals"}>Open approvals <ChevronRight size={13} aria-hidden="true"/></a>
+        </div>
+      </div>
+    </aside>
+    </div>
   </main>;
 }

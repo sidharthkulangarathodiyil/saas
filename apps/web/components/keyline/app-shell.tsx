@@ -8,9 +8,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import {
-  Sun, Users, Inbox, Mail, Landmark, Calculator, ShieldCheck, CheckCheck, Building2, UserRound, KeyRound, Search, Menu, X, type LucideIcon,
+  House, Users, Inbox, Mail, Landmark, Calculator, ShieldCheck, CheckCheck, Building2, UserRound, KeyRound, Search, Menu, X, type LucideIcon,
 } from 'lucide-react';
-import { Orb } from './orb';
 import { cn } from '@/lib/utils';
 
 export interface ShellUser { name: string; email: string; isBroker: boolean; demo: boolean; inbox: number; approvals: number }
@@ -20,7 +19,7 @@ interface Item { href: string; label: string; icon: LucideIcon; count?: number }
 function sections(u: ShellUser): { label: string; items: Item[] }[] {
   return [
     { label: 'Work', items: [
-      { href: '/today', label: 'Today', icon: Sun },
+      { href: '/today', label: 'Home reports', icon: House },
       { href: '/inbox', label: 'Replies', icon: Inbox, count: u.inbox },
       { href: '/approvals', label: 'New homeowners', icon: CheckCheck, count: u.approvals },
     ] },
@@ -41,8 +40,9 @@ function sections(u: ShellUser): { label: string; items: Item[] }[] {
 
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?';
 
-function Nav({ user, onNavigate }: { user: ShellUser; onNavigate?: () => void }) {
-  const path = usePathname() ?? '';
+function Nav({ user, onNavigate, sample }: { user: ShellUser; onNavigate?: () => void; sample?: boolean }) {
+  const pathname = usePathname();
+  const path = sample ? '/today' : pathname ?? '';
   // Longest match wins, so /me/security doesn't also light up /me.
   const all = sections(user).flatMap((s) => s.items.map((i) => i.href));
   const active = all.filter((h) => path === h || path.startsWith(h + '/')).sort((a, b) => b.length - a.length)[0];
@@ -52,12 +52,12 @@ function Nav({ user, onNavigate }: { user: ShellUser; onNavigate?: () => void })
         <div key={s.label} className="grid gap-0.5">
           <span className="px-3 pb-1 text-xs font-medium text-muted-foreground">{s.label}</span>
           {s.items.map(({ href, label, icon: Icon, count }) => (
-            <Link key={href} href={href} onClick={onNavigate} aria-current={active === href ? 'page' : undefined}
-              className={cn('flex h-9 items-center gap-2.5 rounded-md px-3 text-sm transition-colors',
-                active === href ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground')}>
+            <Link key={href} href={sample && href === '/today' ? '/workspace-preview' : href} onClick={onNavigate} aria-current={active === href ? 'page' : undefined}
+              className={cn('flex min-h-9 items-center gap-2.5 border-l-2 border-transparent px-2.5 text-[13px] transition-colors',
+                active === href ? '!border-l-[#377859] bg-[#eaf2eb] font-semibold text-[#1c503c]' : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground')}>
               <Icon className="size-4 shrink-0" strokeWidth={active === href ? 2.25 : 1.75} />
               <span className="flex-1 truncate">{label}</span>
-              {count ? <span className="min-w-5 rounded-md bg-primary px-1.5 text-center text-xs font-medium leading-5 text-primary-foreground">{count}</span> : null}
+              {count ? <span className="text-xs tabular-nums font-medium text-[#426354]">{count}</span> : null}
             </Link>
           ))}
         </div>
@@ -66,22 +66,22 @@ function Nav({ user, onNavigate }: { user: ShellUser; onNavigate?: () => void })
   );
 }
 
-function Brand() {
+function Brand({ sample }: { sample?: boolean }) {
   return (
-    <Link href="/today" className="flex items-center gap-2.5 px-3" aria-label="Keyline home">
-      <Orb size={26} /><span className="text-[15px] font-semibold tracking-tight">Keyline</span>
+    <Link href={sample ? "/workspace-preview" : "/today"} className="flex items-center gap-2.5 px-3" aria-label="Keyline home">
+      <span className="grid size-7 place-items-center rounded-[4px] bg-[#184333] text-white"><House size={16} strokeWidth={1.65} aria-hidden="true"/></span><span className="text-[16px] font-semibold tracking-tight">Keyline</span>
     </Link>
   );
 }
 
-export function AppShell({ user, children }: { user: ShellUser; children: React.ReactNode }) {
+export function AppShell({ user, children, sample }: { user: ShellUser; children: React.ReactNode; sample?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="min-h-dvh bg-background md:grid md:grid-cols-[256px_minmax(0,1fr)]">
+    <div className="min-h-dvh bg-background md:grid md:grid-cols-[190px_minmax(0,1fr)] xl:grid-cols-[212px_minmax(0,1fr)]">
       {/* Sidebar (desktop) */}
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-border bg-rail px-3 py-4 md:flex">
-        <Brand />
-        <Nav user={user} />
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-border bg-[#f8faf8] px-3 py-5 md:flex">
+        <Brand sample={sample} />
+        <Nav user={user} sample={sample} />
         {user.demo ? <p className="mx-3 mt-auto rounded-md bg-warning-soft px-3 py-2 text-xs text-warning ring-1 ring-inset ring-warning/20">Demo account. Nothing you send leaves the server.</p> : null}
       </aside>
 
@@ -90,9 +90,9 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button type="button" aria-label="Close menu" className="absolute inset-0 bg-foreground/30" onClick={() => setOpen(false)} />
           <aside className="relative flex h-full w-72 flex-col gap-6 overflow-y-auto border-r border-border bg-background px-3 py-4">
-            <div className="flex items-center justify-between"><Brand />
+            <div className="flex items-center justify-between"><Brand sample={sample} />
               <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="grid size-9 place-items-center rounded-md hover:bg-muted"><X className="size-4" /></button></div>
-            <Nav user={user} onNavigate={() => setOpen(false)} />
+            <Nav user={user} sample={sample} onNavigate={() => setOpen(false)} />
           </aside>
         </div>
       ) : null}
