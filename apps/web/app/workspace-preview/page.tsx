@@ -17,7 +17,12 @@ export default function WorkspacePreview() {
     const id = `sample-${dayIndex}-${i}`;
     return { id, contactId: id, name: `${first[(i + dayIndex) % first.length]} ${last[(i + 3 * dayIndex + Math.floor(i/10)) % last.length]}`, sentOn: row.day, opened: ((row.count * 2 + dayIndex * 3 + 2 - i) % row.count) < row.opened };
   }));
+  const pending = [
+    { id:'review-1', name:'Lena Desai', since:'2026-12-08' },
+    { id:'review-2', name:'Devon Park', since:'2026-12-09' },
+    { id:'review-3', name:'Riley Morgan', since:'2026-12-10' },
+  ];
   return <AppShell sample user={{ name: 'Alex Chen', email: 'Sample workspace', isBroker: true, demo: false, inbox: 2, approvals: 4 }}>
-    <ReportWorkspace preview asOf="2026-12-10" reports={reports} stats={{ pending: 4 }} recent={recent}/>
+    <ReportWorkspace preview asOf="2026-12-10" reports={reports} stats={{ pending: 4 }} pending={pending} recent={recent}/>
   </AppShell>;
 }

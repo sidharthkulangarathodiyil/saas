@@ -10,19 +10,19 @@ const dates = new Intl.DateTimeFormat('en-CA', { month: 'short', day: 'numeric',
 export function ReportHistory({ reports, sample, selectedDay, firstDay, onSelectDay }: { reports: SentReport[]; sample: boolean; selectedDay: string; firstDay: string; onSelectDay: (day: string) => void }) {
   const [query, setQuery] = useState('');
   const [opened, setOpened] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(6);
   const windowReports = reports.filter(row => row.sentOn >= firstDay);
   const dateOptions = [...new Set([...windowReports.map(row => row.sentOn), ...(selectedDay ? [selectedDay] : [])])].sort().reverse();
   const matching = windowReports.filter(row => (!selectedDay || row.sentOn === selectedDay) && (!opened || row.opened) && row.name.toLocaleLowerCase('en-CA').includes(query.trim().toLocaleLowerCase('en-CA')));
-  const displayed = expanded ? matching : matching.slice(0, 6);
+  const displayed = matching.slice(0, visibleCount);
   return <section aria-labelledby="reports-heading" className={styles.history}>
     <div className={styles.sectionHeading}><div><h2 id="reports-heading">Report history</h2><p>Latest 20 reports per day in the selected period.</p></div>
-      <label className={styles.reportSearch}><Search size={15} aria-hidden="true"/><input aria-label="Filter sent reports by client" placeholder="Find a client" value={query} onChange={event => { setQuery(event.target.value); setExpanded(false); }}/></label>
+      <label className={styles.reportSearch}><Search size={15} aria-hidden="true"/><input aria-label="Filter sent reports by client" placeholder="Find a client" value={query} onChange={event => { setQuery(event.target.value); setVisibleCount(6); }}/></label>
     </div>
     <div className={styles.filters} aria-label="Filter report history">
-      <button type="button" aria-pressed={!opened} onClick={() => { setOpened(false); setExpanded(false); }}>All reports</button>
-      <button type="button" aria-pressed={opened} onClick={() => { setOpened(true); setExpanded(false); }}>Opened</button>
-      <label className={styles.dateFilter}><span className="sr-only">Filter reports by date</span><select aria-label="Filter reports by date" value={selectedDay} onChange={event => { onSelectDay(event.target.value); setExpanded(false); }}>
+      <button type="button" aria-pressed={!opened} onClick={() => { setOpened(false); setVisibleCount(6); }}>All reports</button>
+      <button type="button" aria-pressed={opened} onClick={() => { setOpened(true); setVisibleCount(6); }}>Opened</button>
+      <label className={styles.dateFilter}><span className="sr-only">Filter reports by date</span><select aria-label="Filter reports by date" value={selectedDay} onChange={event => { onSelectDay(event.target.value); setVisibleCount(6); }}>
         <option value="">All dates</option>{dateOptions.map(day => <option key={day} value={day}>{dates.format(new Date(day+'T12:00:00Z'))}</option>)}
       </select></label>
     </div>
@@ -35,6 +35,6 @@ export function ReportHistory({ reports, sample, selectedDay, firstDay, onSelect
       </table>
       {!displayed.length && <p className={styles.empty} role="status">{reports.length ? 'No reports match this filter.' : 'No home reports have been sent in this period.'}</p>}
     </div>
-    {matching.length > 6 && <button className={styles.more} onClick={() => setExpanded(value => !value)} type="button">{expanded ? 'Show fewer' : `Show all ${matching.length} matches`}</button>}
+    {matching.length > visibleCount && <button className={styles.more} onClick={() => setVisibleCount(value => value + 12)} type="button">Show {Math.min(12, matching.length - visibleCount)} more</button>}
   </section>;
 }

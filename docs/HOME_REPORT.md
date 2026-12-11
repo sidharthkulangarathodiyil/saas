@@ -22,3 +22,5 @@ Keep the homeowner report white and editorial. Scope the espresso-and-copper the
 4. Data: wire authorized local market aggregates separately from the homeowner's estimate history. Show the area, property type, period, source and a minimum sample check. Omit unavailable data instead of inventing it. Set the model's review threshold from validation against held-out sales, not a design choice; leave the current valuation algorithm unchanged until that evaluation is available.
 
 No live client messages are needed to review this slice.
+
+The Report Desk adds a homeowner setup panel and dialog with the existing agent sign-up link or CSV import. It does not send invites. The right rail shows up to three pending homeowner approvals, scoped to the acting agent, and links to the existing review workflow.

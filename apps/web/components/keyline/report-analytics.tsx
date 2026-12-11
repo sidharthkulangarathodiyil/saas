@@ -22,8 +22,8 @@ const sendFill = new graphic.LinearGradient(0, 0, 0, 1, [
 ]);
 const format = (day: string) => dateFormat.format(date(day));
 
-export function ReportAnalytics({ days, asOf, reports, sample, previewPanel, approvals }: {
-  days: DailyReports[]; asOf: string; reports: SentReport[]; sample: boolean; previewPanel: ReactNode; approvals: ReactNode;
+export function ReportAnalytics({ days, asOf, reports, sample, previewPanel, approvals, onboarding }: {
+  days: DailyReports[]; asOf: string; reports: SentReport[]; sample: boolean; previewPanel: ReactNode; approvals: ReactNode; onboarding: ReactNode;
 }) {
   const [range, setRange] = useState<7 | 30>(30);
   const [selected, setSelected] = useState('');
@@ -67,7 +67,7 @@ export function ReportAnalytics({ days, asOf, reports, sample, previewPanel, app
     const option: EChartsCoreOption = {
       animation: !reduce, animationDuration: 480, animationDurationUpdate: 230,
       grid: { top: 17, left: 10, right: 34, bottom: 27, containLabel: false },
-      tooltip: { trigger: 'axis', confine: true, backgroundColor: '#fff8eb', borderColor:'#f2dcc1', textStyle: {color: '#25150e', fontSize: 12}, axisPointer: { type: 'line', lineStyle: { color: '#ffc18c80', type: 'dashed' } }, valueFormatter: (n: unknown) => Number(n).toLocaleString('en-CA') },
+      tooltip: { trigger: 'axis', confine: true, backgroundColor: '#fff8eb', borderColor:'#f2dcc1', textStyle: {color: '#25150e', fontSize: 12}, axisPointer: { type: 'line', lineStyle: { color: '#ffc18c80', type: 'dashed' }, label: { formatter: ({ value }: {value: unknown}) => typeof value === 'string' ? format(value) : String(value) } }, valueFormatter: (n: unknown) => Number(n).toLocaleString('en-CA') },
       xAxis: { type: 'category', boundaryGap:false, data: windowDays.map(d => d.day), axisLine: {lineStyle: {color: '#614536'}}, axisTick: {show:false}, axisLabel:{ color:'#c2a99a', fontSize:10, interval: range===7?0:5, hideOverlap:true, formatter: format } },
       yAxis: { type: 'value', position: 'right', minInterval:1, max: ({ max }: {max:number}) => Math.max(4, max + Math.ceil(max * .16)), splitNumber:4, splitLine:{ lineStyle:{color:'#3c2c23', type:'dashed'} }, axisLabel:{color:'#bca396',fontSize:10} },
       series: [{
@@ -100,11 +100,12 @@ export function ReportAnalytics({ days, asOf, reports, sample, previewPanel, app
         </div>
         <div ref={chartHost} className={styles.chartCanvas} aria-hidden="true"/>
         <div className={styles.chartFoot}><span><i className={styles.sentMark}/>Reports sent</span>
-          <span><strong>{opened.toLocaleString('en-CA')}</strong> tracked opens</span>
+          <span title="An open may be recorded by the mail app and does not prove a report was read."><strong>{opened.toLocaleString('en-CA')}</strong> tracked opens</span>
           {selected ? <button type="button" onClick={()=>setSelected('')}>{format(selected)} selected · Clear</button> : <span className={styles.chartNote}>Pick a date to filter history <ArrowUpRight size={12} aria-hidden="true"/></span>}
         </div>
       </section>
       <aside className={styles.side} aria-label="Homeowner report and approvals">{previewPanel}{approvals}</aside>
+      {onboarding}
       <ReportHistory reports={reports} sample={sample} selectedDay={selected} firstDay={firstDay} onSelectDay={setSelected}/>
     </div>
   </MotionConfig>;
