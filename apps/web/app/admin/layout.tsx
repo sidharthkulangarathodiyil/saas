@@ -1,11 +1,11 @@
 import Link from 'next/link';
-import { LayoutDashboard, Building2, Rss, Wrench, ScrollText, Users, Bug, PlugZap, FileSignature, FlaskConical } from 'lucide-react';
+import { LayoutDashboard, Building2, Rss, Wrench, ScrollText, Users, Bug, PlugZap, FileSignature, FlaskConical, Landmark } from 'lucide-react';
 import { Orb } from '@/components/keyline/orb';
 import { Badge } from '@/components/ui/badge';
 import { requireStaff } from '@/lib/admin';
 
 const NAV = [
-  ['/admin', 'Overview', LayoutDashboard], ['/admin/orgs', 'Accounts', Building2], ['/admin/agreements', 'Data agreements', FileSignature], ['/admin/feeds', 'Data feeds', Rss],
+  ['/admin', 'Overview', LayoutDashboard], ['/admin/orgs', 'Accounts', Building2], ['/admin/brokerages', 'Brokerages', Landmark], ['/admin/agreements', 'Data agreements', FileSignature], ['/admin/feeds', 'Data feeds', Rss],
   ['/admin/jobs', 'Jobs', Wrench], ['/admin/errors', 'Errors', Bug], ['/admin/apis', 'APIs and server', PlugZap], ['/admin/audit', 'Audit log', ScrollText], ['/admin/staff', 'Staff', Users], ['/admin/demo', 'Demo data', FlaskConical],
 ] as const;
 

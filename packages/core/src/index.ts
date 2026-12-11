@@ -47,3 +47,4 @@ export * from './email/area-report.js';
 export * from './email/listing-alert.js';
 export * from './ops/fingerprint.js';
 export * from './agreements/steps.js';
+export * from './accounts/onboarding.js';

@@ -63,6 +63,9 @@ revoke all on error_groups, api_usage_daily from keyline_app;
 -- Feed access keys: worker and staff only.
 revoke all on board_agreement_keys from keyline_app;
 grant execute on function org_has_feed(uuid, text, uuid) to keyline_app;
+-- Brokerage registry (0028): readable, written only through these functions.
+revoke insert, update, delete on brokerages from keyline_app;
+grant execute on function brokerage_search(text), brokerage_upsert(text, text, char, text, text, text), request_join(uuid, uuid, text, text, text), my_join_requests(uuid) to keyline_app;
 -- Board data: worker writes, web app reads only.
 revoke insert, update, delete on listings, listing_status_history, feed_listing_events, feed_sync_state, properties, valuations, property_matches from keyline_app;
 alter default privileges in schema public grant select, insert, update, delete on tables to keyline_app;

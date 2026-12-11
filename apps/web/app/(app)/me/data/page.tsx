@@ -42,12 +42,14 @@ export default async function DataPage() {
   const rows = await withOrg(a.orgId, async (tx) => (await tx.query<{ feed: AgreementFeed; status: AgreementStatus; scope: string }>(
     `select distinct on (feed) feed, status::text as status, scope from board_agreements
      where user_id = $1 or scope = 'brokerage' order by feed, (scope = 'brokerage') desc, created_at desc`, [a.userId])).rows);
+  const recoOk = await withOrg(a.orgId, async (tx) => (await tx.query<{ ok: boolean }>('select reco_verified_at is not null as ok from memberships where org_id = $1 and user_id = $2', [a.orgId, a.userId])).rows[0]?.ok === true);
   const by = new Map(rows.map((r) => [r.feed, r]));
   const live = rows.filter((r) => r.status === 'approved').length;
 
   return (
     <Page title="Connect TREB data" back={{ href: '/me', label: 'Me' }} width="lg"
       subtitle={live ? `${live} of 3 connected.` : 'Keyline uses TREB data under agreements you sign with PropTx. It takes about 10 minutes, once.'}>
+      {!recoOk ? <p className="rounded-lg bg-warning-soft px-5 py-4 text-[15px]"><b>We’re checking your RECO registration.</b> You can sign the agreements now; TREB data switches on once the check and PropTx approval are both done (usually within one business day).</p> : null}
       <Card className="grid gap-4 p-6 md:grid-cols-[1fr_auto] md:items-center">
         <div className="grid gap-2">
           <div className="flex items-center gap-2 font-semibold"><ShieldCheck className="size-5 text-violet" />How to sign</div>

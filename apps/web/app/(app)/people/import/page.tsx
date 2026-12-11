@@ -1,5 +1,5 @@
 'use client';
-import { useActionState } from 'react';
+import { useActionState, useRef } from 'react';
 import { CheckCircle2, FileSpreadsheet } from 'lucide-react';
 import { runImport, type ImportState } from './actions';
 import { Page } from '@/components/keyline/page';
@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card';
 
 export default function ImportPage() {
   const [state, action, pending] = useActionState<ImportState, FormData>(runImport, { step: 'idle' });
+  const dayFirst = useRef<HTMLInputElement>(null); // the pressed button's value isn't reliably sent, so set it explicitly
   return (
     <Page title="Bring in your people" back={{ href: '/people', label: 'People' }}>
       {state.step === 'done' ? (
@@ -32,8 +33,9 @@ export default function ImportPage() {
                 <input type="hidden" name="fileText" value={state.fileText} />
                 <p className="text-[17px]">Some dates could be read two ways. In your file, is <strong>03/04/2021</strong>…</p>
                 <div className="grid grid-cols-2 gap-3">
-                  <Button name="dayFirst" value="yes" size="lg">3 April 2021</Button>
-                  <Button name="dayFirst" value="no" size="lg">March 4, 2021</Button>
+                  <input ref={dayFirst} type="hidden" name="dayFirst" defaultValue="" />
+                  <Button size="lg" onClick={() => { if (dayFirst.current) dayFirst.current.value = 'yes'; }}>3 April 2021</Button>
+                  <Button size="lg" onClick={() => { if (dayFirst.current) dayFirst.current.value = 'no'; }}>March 4, 2021</Button>
                 </div>
               </>
             ) : (

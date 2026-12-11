@@ -39,14 +39,14 @@ export default async function Approvals() {
         <Stagger className="grid gap-3">
           {rows.map((r) => (
             <Card key={r.id} className="p-4">
-              <form action={decide} className="flex flex-wrap items-center gap-3">
-                <input type="hidden" name="id" value={r.id} />
+              <div className="flex flex-wrap items-center gap-3">
                 <span className="grid size-11 place-items-center rounded-full bg-secondary"><UserRound className="size-5 text-violet" /></span>
                 <div className="min-w-0 flex-1"><div className="font-semibold">{r.name}</div>
                   <div className="text-sm text-muted-foreground">{r.email} · signed up {r.created_at}</div></div>
-                <Button name="decision" value="decline" size="sm">Decline</Button>
-                <Button name="decision" value="approve" size="sm" variant="primary"><Check />Approve</Button>
-              </form>
+                {/* One form per choice: the pressed button's value isn't reliably sent with server actions. */}
+                <form action={decide}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="decision" value="decline" /><Button size="sm">Decline</Button></form>
+                <form action={decide}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="decision" value="approve" /><Button size="sm" variant="primary"><Check />Approve</Button></form>
+              </div>
             </Card>
           ))}
         </Stagger>
