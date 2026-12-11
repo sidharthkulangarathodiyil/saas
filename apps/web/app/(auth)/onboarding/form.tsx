@@ -125,6 +125,10 @@ export function OnboardingForm({ domain }: { domain: string }) {
                     <button type="button" onClick={() => { setAdding(false); setQ(''); }} className="w-fit text-sm text-muted-foreground underline">Search again</button>
                   </>) : null}
 
+                {iAm === 'broker' && !picked?.has_team ? (
+                  <p className="flex gap-2 rounded-lg bg-secondary p-4 text-[15px]"><BadgeCheck className="size-5 shrink-0 text-violet" />Keyline verifies your brokerage and your broker-of-record registration before you can open the team workspace.</p>
+                ) : null}
+
                 {picked?.has_team ? (
                   iAm === 'broker' ? (
                     <p className="flex gap-2 rounded-lg bg-warning-soft p-4 text-[15px]"><Users className="size-5 shrink-0 text-warning" />{picked.legal_name} already has a team on Keyline. We’ll ask its current admin to add you.</p>
@@ -157,7 +161,7 @@ export function OnboardingForm({ domain }: { domain: string }) {
           {state.error && !state.field ? <ErrorLine>{state.error}</ErrorLine> : null}
           <div className="grid grid-cols-[auto_1fr] gap-3">
             <button type="button" onClick={() => setStep(1)} className="h-12 rounded-full px-5 text-sm font-medium ring-1 ring-border hover:bg-muted">Back</button>
-            <BigButton disabled={pending || shown.length < 3}>{pending ? 'Setting up…' : joining ? 'Send my request' : iAm === 'broker' ? 'Create our brokerage workspace' : 'Create my workspace'}</BigButton>
+            <BigButton disabled={pending || shown.length < 3}>{pending ? 'Setting up…' : joining ? 'Send my request' : iAm === 'broker' ? 'Request brokerage verification' : 'Create my workspace'}</BigButton>
           </div>
         </Pane>
       </form>

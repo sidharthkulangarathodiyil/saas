@@ -9,6 +9,7 @@ export interface HomeReportInput {
   agentName: string; brokerageName: string; mailingAddress: string; agentEmail: string;
   address: string;
   value: { low: number; mid: number; high: number; basis: string } | null;
+  valuationDate?: string;         // ISO as-of date of the estimate
   changePct: number | null;      // vs last report
   areaStory: string | null;
   portalUrl: string; unsubscribeUrl: string; prefsUrl: string;
@@ -41,6 +42,7 @@ export function renderHomeReport(i: HomeReportInput): RenderedEmail {
   const subject = i.value
     ? `${i.firstName}, your home is worth about ${money(i.value.mid)}${change ? ` (${change.split(' since')[0]})` : ''}`
     : `${i.firstName}, your ${i.monthLabel} home report`;
+  const estimateDate = i.valuationDate && /^\d{4}-\d{2}-\d{2}$/.test(i.valuationDate) ? ` Estimate dated ${i.valuationDate}.` : '';
   const valueText = i.value ? `${money(i.value.low)} – ${money(i.value.high)}` : null;
   const gain = i.value && i.purchase ? i.value.mid - i.purchase.price : null;
   const footer = `You're getting this from ${i.agentName}, REALTOR®, ${i.brokerageName}, ${i.mailingAddress}.`;
@@ -49,7 +51,7 @@ export function renderHomeReport(i: HomeReportInput): RenderedEmail {
   const text = [
     `Hi ${i.firstName},`, '',
     i.keyDate ? `${i.keyDate}\n` : '',
-    valueText ? `${i.address} is likely worth ${valueText}${change ? `, ${change}` : ''}. ${i.value!.basis}` : `Your ${i.monthLabel} report for ${i.address} is ready.`,
+    valueText ? `${i.address} is likely worth ${valueText}${change ? `, ${change}` : ''}. ${i.value!.basis}${estimateDate}` : `Your ${i.monthLabel} report for ${i.address} is ready.`,
     gain != null && i.purchase ? `That's ${gain >= 0 ? 'up' : 'down'} about ${k(Math.abs(gain))} since you bought in ${i.purchase.year}.` : '',
     i.equityMid ? `You probably own about ${k(i.equityMid)} of it outright.` : '',
     sold.length ? `\nSold nearby:\n${sold.map((s) => `- ${s.address}: ${money(s.price)} (${shortDate(s.date)})`).join('\n')}` : '',
@@ -79,7 +81,7 @@ export function renderHomeReport(i: HomeReportInput): RenderedEmail {
   ${valueText ? `<p style="margin:0;font-size:13px;color:#6b6780">Likely worth today</p>
   <p style="margin:2px 0 0;font-size:34px;line-height:40px;font-weight:700;color:#14121f">${esc(money(i.value!.mid))}</p>
   <p style="margin:4px 0 0;font-size:14px;color:#6b6780">Range ${esc(valueText)}${change ? ` · <span style="color:${i.changePct! > 0 ? '#0b7a50' : '#a3122e'}">${esc(change)}</span>` : ''}</p>
-  <p style="margin:6px 0 0;font-size:12px;color:#8a869a">${esc(i.value!.basis)}</p>` : `<p style="font-size:16px">Your report is ready.</p>`}
+  <p style="margin:6px 0 0;font-size:12px;color:#8a869a">${esc(i.value!.basis + estimateDate)}</p>` : `<p style="font-size:16px">Your report is ready.</p>`}
   ${gain != null || i.equityMid ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="8" style="margin:18px -8px 0"><tr>
     ${gain != null && i.purchase ? stat(`Since you bought (${i.purchase.year})`, `${gain >= 0 ? '+' : '−'}${k(Math.abs(gain))}`, `Bought for ${k(i.purchase.price)}`) : ''}
     ${i.equityMid ? stat('You probably own', k(i.equityMid), 'An estimate, not an appraisal') : ''}

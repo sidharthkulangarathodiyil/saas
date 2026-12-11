@@ -19,10 +19,10 @@ export default async function Waiting() {
   const Icon = r.status === 'pending' ? Clock : r.status === 'approved' ? CheckCircle2 : XCircle;
   return (
     <AuthShell title={r.status === 'pending' ? 'Waiting for your broker' : r.status === 'approved' ? 'You’re in' : 'Request not approved'}
-      sub={r.status === 'pending' ? `We sent your request to ${r.brokerage} on ${r.created_at}. You’ll get an email when they approve it.` : undefined}>
+      sub={r.status === 'pending' ? `We sent your request to ${r.brokerage} on ${r.created_at}. Check back here for a decision.` : undefined}>
       <div className="flex items-center gap-3 rounded-lg bg-muted p-4">
         <Icon className="size-6 text-violet" />
-        <span className="text-[15px]">{r.status === 'pending' ? 'Usually approved within a day.' : r.status === 'approved' ? 'Sign in again to open your workspace.' : `${r.brokerage} didn’t approve this request.`}</span>
+        <span className="text-[15px]">{r.status === 'pending' ? 'Your request is waiting for the brokerage to review it.' : r.status === 'approved' ? 'Sign in again to open your workspace.' : `${r.brokerage} didn’t approve this request.`}</span>
       </div>
       <p className="text-sm text-muted-foreground">Prefer to start now? <TextLink href="/onboarding?own=1">Use Keyline on my own</TextLink></p>
     </AuthShell>

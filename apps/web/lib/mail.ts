@@ -38,24 +38,6 @@ export async function sendAuthEmail(to: string, kind: Kind, url: string): Promis
   if (!res.ok) throw new Error(`Postmark ${res.status}: ${await res.text()}`);
 }
 
-/** Team/brokerage invite. Sent from the notifications stream, not the report stream. */
-export async function sendInviteEmail(to: string, inviterName: string, orgName: string, roleLabel: string, url: string): Promise<void> {
-  const token = process.env.EMAIL_PROVIDER_API_KEY;
-  const subject = `${inviterName} invited you to Keyline`;
-  const line = `${inviterName} added you to ${orgName} on Keyline as ${roleLabel}. The link works for 7 days.`;
-  if (!token) { console.warn(`[invite] ${to} → ${url}`); return; }
-  const res = await trackApi('postmark', 'transactional.send', 1, () => fetch('https://api.postmarkapp.com/email', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Postmark-Server-Token': token },
-    body: JSON.stringify({
-      From: process.env.NOTIFY_EMAIL_FROM ?? 'Keyline <hello@notify.keyline.ca>', To: to, Subject: subject, MessageStream: 'outbound',
-      TextBody: `${line}\n\n${url}`,
-      HtmlBody: `<div style="font-family:Inter,Arial,sans-serif;font-size:16px;color:#030712"><p>${escapeHtml(line)}</p><p><a href="${url}" style="display:inline-block;background:#030712;color:#fff;padding:14px 24px;border-radius:8px;text-decoration:none">Join ${escapeHtml(orgName)}</a></p></div>`,
-    }),
-  }));
-  if (!res.ok) throw new Error(`Postmark ${res.status}: ${await res.text()}`);
-}
-
 function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 }

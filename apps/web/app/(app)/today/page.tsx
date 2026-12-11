@@ -7,7 +7,7 @@ import {
   cemPermission, engagementSummary, planToday, toISODate, withinCallingHours,
   type ConsentEvent, type TodayItem, type TodayKind, type TodayPerson, type WithdrawalEvent,
 } from '@keyline/core';
-import { getPool, withOrg } from '@keyline/db';
+import { getPool, withOrg, reportCandidateJoins, verifiedReportMatch } from '@keyline/db';
 import {
   Phone, Mail, MessageCircle, ArrowUpRight, MailCheck, MailOpen, Flame, Inbox, Upload, Printer, Sparkles,
   Home, CalendarClock, TrendingUp, Moon, BellRing, Send, PauseCircle, Link2,
@@ -124,10 +124,10 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
          and m.created_at > now() - interval '30 days' and c.assigned_user_id = $1`, [book])).rows[0]!;
 
     // Autopilot: report settings, sending health, and the agent's public link.
-    const auto = (await tx.query<{ every_months: number | null; state: string | null; reason: string | null; sent_this_month: number; approvals: number; handle: string | null }>(
-      `select a.every_months, h.state::text as state, h.reason,
+    const auto = (await tx.query<{ every_months: number | null; enabled: boolean; state: string | null; reason: string | null; sent_this_month: number; approvals: number; handle: string | null }>(
+      `select a.every_months, coalesce(a.owners_home_report and a.enabled_at is not null,false) as enabled,h.state::text as state,h.reason,
          (select count(*)::int from reports_sent r join contacts c on c.id = r.contact_id
-            where c.assigned_user_id = $1 and r.sent_at >= date_trunc('month', now())) as sent_this_month,
+            where c.assigned_user_id = $1 and r.delivery_state='accepted' and r.message_id is not null and r.sent_at >= date_trunc('month', now())) as sent_this_month,
          (select count(*)::int from homeowner_accounts where status = 'pending' and agent_user_id = $1) as approvals,
          (select handle::text from memberships where user_id = $1 and org_id = $2 limit 1) as handle
        from (select 1) x
@@ -136,15 +136,15 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     // First-run journey: what this agent has done so far.
     const setup = (await tx.query<{ contacts: number; matched: number; data_live: boolean; brand: boolean; reports_on: boolean; sent_any: boolean }>(
       `select (select count(*)::int from contacts where assigned_user_id = $1 and status = 'active') as contacts,
-              (select count(distinct o.contact_id)::int from ownerships o join contacts c on c.id = o.contact_id where c.assigned_user_id = $1 and o.ended_at is null) as matched,
+              (select count(*)::int from contacts c ${reportCandidateJoins} where c.assigned_user_id = $1 and c.status='active' and c.merged_into is null and ${verifiedReportMatch}) as matched,
               org_has_feed($2, 'dla', $1) as data_live,
               exists (select 1 from memberships m join organizations o on o.id = m.org_id where m.user_id = $1 and m.org_id = $2 and (m.email_color is not null or m.email_photo_url is not null or m.email_sign_off is not null or o.brand_color is not null)) as brand,
-              exists (select 1 from auto_report_settings where user_id = $1 and org_id = $2 and every_months is not null and owners_home_report) as reports_on,
-              exists (select 1 from reports_sent r join contacts c on c.id = r.contact_id where c.assigned_user_id = $1) as sent_any`, [book, actor.orgId])).rows[0]!;
+              exists (select 1 from auto_report_settings where user_id = $1 and org_id = $2 and enabled_at is not null and owners_home_report) as reports_on,
+              exists (select 1 from reports_sent r join contacts c on c.id = r.contact_id where c.assigned_user_id = $1 and r.delivery_state='accepted' and r.message_id is not null) as sent_any`, [book, actor.orgId])).rows[0]!;
     // Birthdays and home anniversaries; the next 30 days are worked out below.
     const dates = (await tx.query<{ id: string; name: string; birthday: string | null; bought: string | null }>(
       `select c.id, concat_ws(' ', c.first_name, c.last_name) as name, c.birthday::text as birthday,
-              (select o.closing_date::text from ownerships o where o.contact_id = c.id and o.ended_at is null and o.closing_date is not null order by o.closing_date desc limit 1) as bought
+              (select o.closing_date::text from ownerships o where o.contact_id = c.id and o.ended_at is null and o.closing_date_source='agent_provided' and o.closing_date is not null order by o.closing_date desc limit 1) as bought
        from contacts c where c.assigned_user_id = $1 and c.status = 'active' and c.merged_into is null
          and (c.birthday is not null or exists (select 1 from ownerships o where o.contact_id = c.id and o.closing_date is not null))`, [book])).rows;
     return { rows, mail, auto, setup, dates };
@@ -206,9 +206,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
   // Autopilot status.
   const every = auto.every_months ?? 1;
-  const paused = auto.state === 'paused';
-  const nextRun = new Date(torontoNow.getFullYear(), torontoNow.getMonth() + every, 1); // reports go out from the 1st
-  const nextLabel = paused ? 'Paused' : auto.sent_this_month ? nextRun.toLocaleDateString('en-CA', { month: 'long', day: 'numeric' }) : 'Going out this month';
+  const paused = !auto.enabled || auto.state === 'paused';
+  const nextLabel = paused ? 'Paused' : `Per homeowner · every ${every * 30} days`;
   const base = (process.env.APP_BASE_URL ?? '').replace(/\/$/, '');
   const myLink = auto.handle && base ? `${base}/${auto.handle}` : null;
 
@@ -219,10 +218,10 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const todayIso = torontoNow.toISOString().slice(0, 10);
   const startSteps: StartStep[] = [
     { key: 'import', done: setup.contacts > 0, title: 'Bring in your past clients', line: 'Upload a CSV from your CRM or a spreadsheet.', href: '/people/import', cta: 'Import clients' },
-    { key: 'match', done: setup.contacts > 0 && setup.matched >= Math.max(1, Math.floor(setup.contacts * 0.5)), title: 'Match their homes', line: setup.contacts ? `${setup.matched} of ${setup.contacts} homes matched to the board record.` : 'We find each client’s home and its history.', href: '/people/matching', cta: 'See matching' },
+    { key: 'match', done: setup.contacts > 0 && setup.matched === setup.contacts, title: 'Match their homes', line: setup.contacts ? `${setup.matched} of ${setup.contacts} homes verified.` : 'We find each client’s home and its history.', href: '/people/matching', cta: 'See matching' },
     { key: 'data', done: setup.data_live, title: 'Connect TREB data', line: 'Sign once in PropTx so values and nearby sales flow in.', href: '/me/data', cta: 'Connect' },
     { key: 'brand', done: setup.brand, title: 'Make the email yours', line: 'Your colour, photo and sign-off on every report.', href: '/me/email', cta: 'Design your email' },
-    { key: 'reports', done: setup.reports_on, title: 'Turn on monthly reports', line: 'Each client gets their home value every month.', href: '/consent', cta: 'Choose who receives them' },
+    { key: 'reports', done: setup.reports_on, title: 'Turn on monthly reports', line: 'Enable reports for verified homes with estimates and channel consent.', href: '/consent', cta: 'Choose who receives them' },
     { key: 'first', done: setup.sent_any, title: 'First reports go out', line: 'Opens and visits then appear live on this screen.', href: '/me/email', cta: 'Preview a report' },
   ];
   const upcoming: UpcomingDate[] = dates.flatMap((d) => {
@@ -332,7 +331,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
             </div>
             <dl className="grid gap-3 text-sm">
               <div className="flex items-center justify-between gap-3"><dt className="text-muted-foreground">Home reports</dt><dd className="font-medium">{every === 1 ? 'Every month' : `Every ${every} months`}</dd></div>
-              <div className="flex items-center justify-between gap-3"><dt className="text-muted-foreground">Next send</dt><dd className="font-medium">{nextLabel}</dd></div>
+              <div className="flex items-center justify-between gap-3"><dt className="text-muted-foreground">Schedule</dt><dd className="font-medium">{nextLabel}</dd></div>
               <div className="flex items-center justify-between gap-3"><dt className="text-muted-foreground">Will receive</dt><dd className="font-medium">{sum.enrolled} {sum.enrolled === 1 ? 'client' : 'clients'}</dd></div>
               <div className="flex items-center justify-between gap-3"><dt className="text-muted-foreground">Sent this month</dt><dd className="font-medium">{auto.sent_this_month}</dd></div>
             </dl>

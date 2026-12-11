@@ -8,7 +8,7 @@ import { getSessionCookie } from 'better-auth/cookies';
 
 const APP_PATHS = [
   '/today', '/people', '/send', '/me', '/inbox', '/contacts', '/settings',
-  '/mail', '/equity', '/consent', '/broker', '/onboarding', '/admin', '/approvals', '/staff-2fa',
+  '/mail', '/equity', '/consent', '/workspace/select', '/broker', '/onboarding', '/admin', '/approvals', '/staff-2fa',
 ];
 
 const COLLAPSE = ['host', 'x-forwarded-host', 'origin', 'x-forwarded-proto', 'referer'] as const;

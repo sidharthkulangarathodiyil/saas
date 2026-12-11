@@ -8,6 +8,14 @@ export type ISOMonth = string;
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
+/** Birthdays are calendar dates in the past or present. Null clears a stored value. */
+export function isValidBirthday(value: unknown, today: ISODate): value is ISODate | null {
+  if (value === null) return true;
+  if (typeof value !== 'string' || !ISO_DATE.test(value) || value.startsWith('0000') || value > today) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(parsed.getTime()) && toISODate(parsed) === value;
+}
+
 export function parseISODate(value: ISODate): Date {
   const m = ISO_DATE.exec(value);
   if (!m) throw new Error(`Invalid ISO date: ${value}`);

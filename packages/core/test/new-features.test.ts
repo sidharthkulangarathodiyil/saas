@@ -116,3 +116,10 @@ test('auto reports: permission, 24h grace, one per period, right report', () => 
   assert.deepEqual(pickReport({ ...base, mostViewedArea: 'Port Credit', savedSearchArea: 'Mineola' }, S, now), { kind: 'area', area: 'Mineola', from: 'saved_search' });
   assert.deepEqual(pickReport({ ...base, ownsHome: true, homeReportPaused: true }, S, now), { kind: 'none', why: 'home_paused' });
 });
+
+test('home reporting is due after 30 elapsed days, not on a calendar change', () => {
+  const settings = { ownersHomeReport: true, viewedAreaReport: false, savedSearchAreaReport: false, everyMonths: 1 };
+  const person = { addedAt: '2025-01-01T10:00:00Z', ownsHome: true, canEmail: true, lastReportAt: '2026-01-31T15:00:00Z' };
+  assert.deepEqual(pickReport(person, settings, new Date('2026-02-01T15:00:00Z')), { kind: 'none', why: 'not_due' });
+  assert.deepEqual(pickReport(person, settings, new Date('2026-03-02T15:00:00Z')), { kind: 'home' });
+});

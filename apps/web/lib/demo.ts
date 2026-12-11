@@ -260,7 +260,9 @@ async function addLife(tx: Tx, L: Life) {
   const closing = day(-Math.round(yearsOwned * 365));
   const price = round(L.mid / Math.pow(1.045, yearsOwned) * (0.92 + L.rand() * 0.06));
   const own = (await tx.query<{ id: string }>(
-    `insert into ownerships (org_id, contact_id, property_id, closing_date, purchase_price, side) values ($1,$2,$3,$4,$5,'buyer') returning id`,
+    `insert into ownerships (org_id, contact_id, property_id, closing_date, purchase_price, side, closing_date_source,
+                              purchase_price_source, resolution_source, resolution_confidence)
+     values ($1,$2,$3,$4,$5,'buyer','demo','demo','agent','high') returning id`,
     [orgId, c, L.propertyId, closing, price])).rows[0]!.id;
 
   // Mortgage: 5-year terms from closing; renewal people renew in 1–5 months.

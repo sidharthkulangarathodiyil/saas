@@ -8,12 +8,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import {
-  Sun, Users, Inbox, Mail, Landmark, Calculator, ShieldCheck, CheckCheck, Building2, UserRound, KeyRound, Search, Menu, X, type LucideIcon,
+  Sun, Users, Inbox, Mail, Landmark, Calculator, ShieldCheck, CheckCheck, Building2, UserRound, KeyRound, Search, Menu, X, ArrowRightLeft, type LucideIcon,
 } from 'lucide-react';
 import { Orb } from './orb';
 import { cn } from '@/lib/utils';
 
-export interface ShellUser { name: string; email: string; isBroker: boolean; demo: boolean; inbox: number; approvals: number }
+export interface ShellUser { name: string; email: string; isBroker: boolean; demo: boolean; inbox: number; approvals: number; workspace?: string | undefined }
 
 interface Item { href: string; label: string; icon: LucideIcon; count?: number }
 
@@ -35,6 +35,7 @@ function sections(u: ShellUser): { label: string; items: Item[] }[] {
     { label: 'Account', items: [
       { href: '/me', label: 'Me', icon: UserRound },
       { href: '/me/security', label: 'Security', icon: KeyRound },
+      ...(u.workspace ? [{ href: '/workspace/select', label: 'Switch workspace', icon: ArrowRightLeft }] : []),
     ] },
   ];
 }
@@ -106,10 +107,19 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
             <input name="q" placeholder="Search people" aria-label="Search people"
               className="h-9 w-full rounded-md border border-input bg-card pl-9 pr-3 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30" />
           </form>
-          <Link href="/me" className="ml-auto flex items-center gap-2.5 rounded-md py-1 pl-1 pr-2 hover:bg-muted" aria-label="Your account">
-            <span className="grid size-8 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">{initials(user.name)}</span>
-            <span className="hidden text-left leading-tight sm:grid"><span className="text-sm font-medium">{user.name}</span><span className="text-xs text-muted-foreground">{user.email}</span></span>
-          </Link>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            {user.workspace ? (
+              <Link href="/workspace/select" title={user.workspace} aria-label={`Switch workspace. Current: ${user.workspace}`}
+                className="flex h-9 max-w-40 items-center gap-2 rounded-md px-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
+                <ArrowRightLeft className="size-3.5 shrink-0" />
+                <span className="hidden truncate sm:block">{user.workspace}</span>
+              </Link>
+            ) : null}
+            <Link href="/me" className="flex items-center gap-2.5 rounded-md py-1 pl-1 pr-2 hover:bg-muted" aria-label="Your account">
+              <span className="grid size-8 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">{initials(user.name)}</span>
+              <span className="hidden text-left leading-tight sm:grid"><span className="text-sm font-medium">{user.name}</span><span className="text-xs text-muted-foreground">{user.email}</span></span>
+            </Link>
+          </div>
         </header>
         <div className="pb-10">{children}</div>
       </div>

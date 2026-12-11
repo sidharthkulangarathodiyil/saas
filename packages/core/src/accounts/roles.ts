@@ -75,6 +75,39 @@ export function can(actor: Actor, action: Action, target?: Target): boolean {
   return true;
 }
 
+export type ContactBookScope =
+  | { kind: 'org' }
+  | { kind: 'office'; officeId: string }
+  | { kind: 'book'; ownerUserId: string }
+  | { kind: 'none' };
+
+/** Record-level visibility is narrower than tenant RLS or a role's general permission to open People. */
+export function contactBookScope(actor: Actor): ContactBookScope {
+  switch (actor.role) {
+    case 'broker_of_record': return { kind: 'org' };
+    case 'office_manager': return actor.officeId ? { kind: 'office', officeId: actor.officeId } : { kind: 'none' };
+    case 'agent':
+    case 'team_lead': return { kind: 'book', ownerUserId: actor.userId };
+    case 'assistant':
+    case 'viewer': return actor.worksForUserId ? { kind: 'book', ownerUserId: actor.worksForUserId } : { kind: 'none' };
+    default: return { kind: 'none' };
+  }
+}
+
+export type ContactAction = Extract<Action, `people.${string}` | `message.${string}` | 'value.review'>;
+
+/** Check the actual assigned owner and office of an existing contact, not values supplied by a form. */
+export function canAccessContact(actor: Actor, action: ContactAction, target: Target): boolean {
+  if (!can(actor, action, target)) return false;
+  const scope = contactBookScope(actor);
+  switch (scope.kind) {
+    case 'org': return true;
+    case 'office': return target.officeId === scope.officeId;
+    case 'book': return target.ownerUserId === scope.ownerUserId;
+    case 'none': return false;
+  }
+}
+
 /** Seats are used by licensed members only; assistants and viewers are free. */
 export function usesSeat(role: Role): boolean {
   return role === 'agent' || role === 'team_lead';

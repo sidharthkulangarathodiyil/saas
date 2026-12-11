@@ -10,6 +10,7 @@ import { Page, Empty } from '@/components/keyline/page';
 import { Card, CardRow } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { reconcileUnknownReport, retryRejectedReport, setHomeReports } from './report-actions';
 
 interface Row {
   id: string; first_name: string | null; last_name: string | null; email: string | null; mobile_e164: string | null; phone_e164: string | null;
@@ -25,6 +26,19 @@ export default async function ConsentPage() {
   const actor = await requireActor();
   const book = actor.role === 'assistant' && actor.worksForUserId ? actor.worksForUserId : actor.userId;
   const today = toISODate(new Date());
+  const manage = ['agent','team_lead','broker_of_record'].includes(actor.role);
+  const delivery = await withOrg(actor.orgId,async tx=>{
+    const enabled=(await tx.query<{enabled:boolean}>(`select owners_home_report and enabled_at is not null as enabled
+      from auto_report_settings where org_id=$1 and user_id=$2`,[actor.orgId,book])).rows[0]?.enabled===true;
+    const issues=(await tx.query<{id:string;name:string;state:string;channel:string;day:string}>(`select r.id::text,
+      coalesce(nullif(concat_ws(' ',c.first_name,c.last_name),''),'Homeowner') as name,r.delivery_state as state,
+      r.delivery_channel as channel,r.sent_at::date::text as day
+      from reports_sent r join contacts c on c.id=r.contact_id and c.org_id=r.org_id
+      where r.org_id=$1 and c.assigned_user_id=$2 and r.delivery_state in ('unknown','rejected','retryable','legacy_unknown')
+        and (r.delivery_state<>'legacy_unknown' or r.sent_at>now()-interval '90 days')
+      order by r.sent_at desc limit 50`,[actor.orgId,book])).rows;
+    return {enabled,issues};
+  });
 
   const rows = await withOrg(actor.orgId, async (tx) => (await tx.query<Row>(
     `select c.id, c.first_name, c.last_name, c.email::text, c.mobile_e164, c.phone_e164,
@@ -84,6 +98,39 @@ export default async function ConsentPage() {
   const total = ok.length + soon.length + recover.length;
   return (
     <Page title="Who you can contact" subtitle={total ? `${ok.length + soon.length} of ${rows.length} people can get your emails or texts today.` : undefined}>
+      <Card className="grid gap-3 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3"><div>
+          <h2 className="text-lg font-semibold">Automatic home reports</h2>
+          <p className="text-sm text-muted-foreground">{delivery.enabled ? 'Enabled for verified homes with an available estimate and channel consent.' : 'Paused until explicitly enabled. Preview the report and check consent first.'}</p>
+        </div>{manage && <form action={setHomeReports}>
+          <Button type="submit" name="intent" value={delivery.enabled ? 'pause' : 'enable'}>{delivery.enabled ? 'Pause reports' : 'Enable reports'}</Button>
+        </form>}</div>
+        <a href="/me/email" className="text-sm underline underline-offset-4">Preview your email</a>
+      </Card>
+      {delivery.issues.length > 0 && <Card className="grid gap-3 p-5">
+        <div><h2 className="text-lg font-semibold">Report delivery issues</h2><p className="text-sm text-muted-foreground">Uncertain sends are held to prevent duplicate reports. Check the provider log before resolving a hold.</p></div>
+        <ul className="divide-y divide-border">{delivery.issues.map(row=><li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+          <div><p className="font-medium">{row.name} · {row.channel.toUpperCase()}</p>
+            <p className="text-sm text-muted-foreground">{row.state === 'rejected' ? 'Provider rejected' : row.state === 'retryable' ? 'Retry queued' : 'Receipt unconfirmed'} · {row.day}</p>
+            {(row.state === 'unknown' || row.state === 'legacy_unknown') && <p className="text-xs text-muted-foreground">Reference: {row.id}</p>}
+          </div>{manage && row.state==='rejected' && <form action={retryRejectedReport}>
+            <Button type="submit" size="sm" name="report" value={row.id}>Retry after correction</Button>
+          </form>}
+          {manage && (row.state === 'unknown' || row.state === 'legacy_unknown') && <details className="w-full text-sm">
+            <summary className="cursor-pointer underline underline-offset-4">Reconcile with provider logs</summary>
+            <form action={reconcileUnknownReport} className="mt-2 flex flex-wrap items-center gap-2">
+              <input type="hidden" name="report" value={row.id}/>
+              <label>Outcome <select name="outcome" required className="rounded border border-input bg-card p-1">
+                <option value="">Choose a verified outcome</option><option value="accepted">Provider accepted</option>
+                <option value="not_accepted">Provider confirmed no send</option>
+              </select></label>
+              <label>Provider receipt (if accepted) <input name="receipt" maxLength={40} className="rounded border border-input bg-card p-1"/></label>
+              <label className="flex items-center gap-1.5"><input type="checkbox" name="providerChecked" value="yes" required/>I checked the provider logs for this report</label>
+              <Button type="submit" size="sm">Save outcome</Button>
+            </form>
+          </details>}
+        </li>)}</ul>
+      </Card>}
       {total === 0 ? (
         <Empty art="calendar" title="Nobody to show yet" line="Once you add people, you'll see here who you can email or text, and who needs a call or postcard first." />
       ) : (

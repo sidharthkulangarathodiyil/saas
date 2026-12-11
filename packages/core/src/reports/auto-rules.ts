@@ -21,9 +21,8 @@ export function pickReport(p: PersonForReports, s: AutoSettings, now: Date): Rep
   if (!p.canEmail) return { kind: 'none', why: 'no_permission' };
   if (now.getTime() - Date.parse(p.addedAt) < 24 * HOUR) return { kind: 'none', why: 'grace_24h' };
   if (p.lastReportAt) {
-    const last = new Date(p.lastReportAt);
-    const due = new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() + s.everyMonths, 1));
-    if (now < due) return { kind: 'none', why: 'not_due' };
+    const last = Date.parse(p.lastReportAt);
+    if (!Number.isFinite(last) || now.getTime() - last < s.everyMonths * 30 * 24 * HOUR) return { kind: 'none', why: 'not_due' };
   }
   if (p.ownsHome) {
     if (p.homeReportPaused) return { kind: 'none', why: 'home_paused' };

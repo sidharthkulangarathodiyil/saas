@@ -66,6 +66,9 @@ grant execute on function org_has_feed(uuid, text, uuid) to keyline_app;
 -- Brokerage registry (0028): readable, written only through these functions.
 revoke insert, update, delete on brokerages from keyline_app;
 grant execute on function brokerage_search(text), brokerage_upsert(text, text, char, text, text, text), request_join(uuid, uuid, text, text, text), my_join_requests(uuid) to keyline_app;
+-- Claims (0030): the app can file a claim but only Keyline staff can approve it.
+revoke insert, update, delete on brokerage_team_claims from keyline_app;
+grant insert (brokerage_id, user_id, claimant_email, claimant_name, reco_registration_no, mailing_address, requested_handle) on brokerage_team_claims to keyline_app;
 -- Board data: worker writes, web app reads only.
 revoke insert, update, delete on listings, listing_status_history, feed_listing_events, feed_sync_state, properties, valuations, property_matches from keyline_app;
 alter default privileges in schema public grant select, insert, update, delete on tables to keyline_app;
