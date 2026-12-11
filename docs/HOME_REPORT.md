@@ -7,6 +7,7 @@ Brokerages and agents pay to send homeowners one clear, branded valuation and ma
 - `/report-preview` uses fictional data, with no auth, database, worker, or delivery provider involved.
 - Approved homeowners at `/home` see the same design using their existing tenant-scoped valuation history. They do not see the sample market data.
 - The monthly email renderer uses the same hierarchy, an inline-styled layout, and a text fallback. The existing send gate, opt-out links, and routing remain in place.
+- The agent landing screen puts a sample report and delivery counts first. The previous client signals screen remains at `/today/signals`.
 - Auth screens show a clearly labelled sample report in place of the call dashboard. Authentication itself is unchanged.
 
 ## What still needs to ship
