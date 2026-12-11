@@ -23,7 +23,7 @@ export default function ImportPage() {
               <ul className="mt-2 grid gap-1 text-sm text-muted-foreground">{state.problems.slice(0, 50).map((p, i) => <li key={i}>Row {p.line}: {p.message}{p.raw ? ` ("${p.raw}")` : ''}</li>)}</ul>
             </details>
           ) : null}
-          <Button asChild variant="primary" size="lg"><a href="/today">Go to Today</a></Button>
+          <Button asChild variant="primary" size="lg"><a href="/people/matching">Watch their homes get matched</a></Button>
         </Card>
       ) : (
         <Card>

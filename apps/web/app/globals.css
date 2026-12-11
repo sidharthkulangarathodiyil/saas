@@ -79,7 +79,7 @@
   --window: #ffffff;
   --rail: #f9fafb;               /* sidebar / side panels */
   --ink: #030712;                /* dark focal surface + active pill */
-  --brand-gradient: linear-gradient(var(--primary), var(--primary));   /* solid ink, no gradient */
+  --brand-gradient: linear-gradient(135deg, #ff6b2c 0%, #d1006f 55%, #6d3ff2 100%);   /* Keyline accent: one hero action, value bars, key moments */
 }
 
 /* Kept for older screens: now the solid ink primary. */

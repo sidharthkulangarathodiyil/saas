@@ -2,6 +2,7 @@ import { withOrg } from '@keyline/db';
 import { can, seatsUsed, type Role } from '@keyline/core';
 import { requireActor } from '@/lib/session';
 import { InviteForm } from './invite-form';
+import { BulkInvite } from './bulk-invite';
 import { Page } from '@/components/keyline/page';
 import { Card, CardRow } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -26,6 +27,7 @@ export default async function TeamPage() {
   return (
     <Page title="Your team" back={{ href: '/me', label: 'Me' }}
       subtitle={`${seats} paid ${seats === 1 ? 'seat' : 'seats'} · assistants and viewers are free`}>
+      {can(actor, 'brokerage.seats') ? <BulkInvite /> : null}
       {can(actor, 'team.invite') ? <InviteForm /> : null}
       <Card className="px-6 py-2">
         {members.map((m) => (

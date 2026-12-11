@@ -6,12 +6,15 @@
  */
 import pg from 'pg';
 import { trackApi } from '@keyline/db';
+import { reportSections } from '@keyline/core';
+import { loadReportExtras } from '@keyline/db';
 import { areaStats, cemPermission, pickReport, renderAreaReport, renderHomeReport, type PeriodData, sendingHealth, signUnsubToken, toISODate, warmupCap,
   type AutoSettings, type ConsentEvent, type WithdrawalEvent } from '@keyline/core';
 
 const PER_AGENT_PER_RUN = 500;
 
 interface Agent { org_id: string; user_id: string; full_name: string; email: string; brokerage_name: string; mailing_address: string; handle: string | null;
+  color: string | null; photo: string | null; phone: string | null; sign_off: string | null; board: boolean;
   s: AutoSettings; state: string | null; warmup_day: number | null; delivered: number; complaints: number; bounces: number }
 
 export async function runMonthlyReports(db: pg.Pool): Promise<number> {
@@ -23,6 +26,8 @@ export async function runMonthlyReports(db: pg.Pool): Promise<number> {
 
   const agents = (await db.query<Agent>(
     `select m.org_id, m.user_id, coalesce(u.full_name, o.name) as full_name, u.email, o.brokerage_name, o.mailing_address, m.handle,
+            coalesce(m.email_color, o.brand_color) as color, m.email_photo_url as photo, m.email_phone as phone, m.email_sign_off as sign_off,
+            org_has_feed(m.org_id, 'dla', m.user_id) as board,
             json_build_object('ownersHomeReport', a.owners_home_report, 'viewedAreaReport', a.viewed_area_report,
                               'savedSearchAreaReport', a.saved_search_area_report, 'everyMonths', a.every_months) as s,
             h.state::text, h.warmup_day, coalesce(h.delivered_7d,0) as delivered, coalesce(h.complaints_7d,0) as complaints, coalesce(h.hard_bounces_7d,0) as bounces
@@ -93,6 +98,8 @@ export async function runMonthlyReports(db: pg.Pool): Promise<number> {
         value: p.low && p.mid && p.high ? { low: Number(p.low), mid: Number(p.mid), high: Number(p.high), basis: `Based on ${p.comps ?? 'several'} similar homes sold nearby.` } : null,
         changePct: mid && p.prev_mid ? (mid - Number(p.prev_mid)) / Number(p.prev_mid) : null,
         areaStory: null, portalUrl: `${base}/${ag.handle ?? ''}`, unsubscribeUrl: `${base}/u/${unsub}`, prefsUrl: `${base}/p/${unsub}`, monthLabel,
+        brandColor: ag.color, agentPhotoUrl: ag.photo, agentPhone: ag.phone, signOff: ag.sign_off,
+        ...reportSections({ firstName: p.first_name ?? 'there', valueMid: mid, ...(await loadReportExtras(db, p.id, ag.board)) }, toISODate(now)),
       });
       if (await send(ag, p.id, p.email, email, unsub, base, token, db, period)) sent++;
     }

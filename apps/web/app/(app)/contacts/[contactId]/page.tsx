@@ -3,7 +3,9 @@
  * equity, what you're allowed to do (in plain words), a composer for the channels they allow, and their story.
  */
 import { notFound } from 'next/navigation';
-import { cemPermission, toISODate, type ConsentEvent, type WithdrawalEvent } from '@keyline/core';
+import { cemPermission, toISODate, homeInsights, nextYearly, type ConsentEvent, type WithdrawalEvent } from '@keyline/core';
+import { HomeProfile, type HomeProfileData } from '@/components/keyline/home-profile';
+import { BirthdayForm } from './birthday';
 import { getPool, withOrg } from '@keyline/db';
 import { requireActor } from '@/lib/session';
 import { AfterCall } from './after-call';
@@ -30,18 +32,20 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   const actor = await requireActor();
 
   const data = await withOrg(actor.orgId, async (tx) => {
-    const c = await tx.query<{ first_name: string | null; last_name: string | null; email: string | null; mobile_e164: string | null; phone_e164: string | null }>(
-      'select first_name, last_name, email::text, mobile_e164, phone_e164 from contacts where id = $1 and status <> $2', [contactId, 'deleted']);
+    const c = await tx.query<{ first_name: string | null; last_name: string | null; email: string | null; mobile_e164: string | null; phone_e164: string | null; birthday: string | null }>(
+      'select first_name, last_name, email::text, mobile_e164, phone_e164, birthday::text from contacts where id = $1 and status <> $2', [contactId, 'deleted']);
     if (!c.rows[0]) return null;
     const home = await tx.query<{ address_line: string; unit: string | null; city: string; property_type: string | null; beds: number | null; baths: string | null; sqft: number | null;
       low: string | null; mid: string | null; high: string | null; as_of: string | null; comps: number | null; closing_date: string | null; purchase_price: string | null;
       renewal_month: string | null; renewal_conf: string | null; renewal_source: string | null;
-      eq_low: string | null; eq_high: string | null; bal_low: string | null; bal_high: string | null; eq_conf: string | null }>(
+      eq_low: string | null; eq_high: string | null; bal_low: string | null; bal_high: string | null; eq_conf: string | null;
+      property_id: string; lat: number | null; lng: number | null; eq_mid: string | null; postal_code: string | null }>(
       `select p.address_line, p.unit, p.city, p.property_type, p.beds, p.baths, p.sqft,
               v.low, v.mid, v.high, v.as_of::text, (v.inputs->>'compsUsed')::int as comps,
               o.closing_date::text, o.purchase_price,
               mp.renewal_month::text, mp.confidence::text as renewal_conf, mp.source::text as renewal_source,
-              e.equity_low as eq_low, e.equity_high as eq_high, e.balance_low as bal_low, e.balance_high as bal_high, e.confidence::text as eq_conf
+              e.equity_low as eq_low, e.equity_high as eq_high, e.balance_low as bal_low, e.balance_high as bal_high, e.confidence::text as eq_conf,
+              p.id as property_id, p.latitude::float8 as lat, p.longitude::float8 as lng, e.equity_mid as eq_mid, p.postal_code
        from ownerships o join properties p on p.id = o.property_id
        left join lateral (select * from valuations where property_id = p.id order by as_of desc, created_at desc limit 1) v on true
        left join mortgage_profiles mp on mp.ownership_id = o.id
@@ -75,7 +79,25 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
            left(body, 280)
            from messages where contact_id = $1
        ) s order by at desc limit 40`, [contactId]);
-    return { c: c.rows[0], home: home.rows[0], perm: perm.rows[0]!, score: score.rows[0], reply: reply.rows[0], story: story.rows, sold: await pendingSold(tx, contactId) };
+    const hm = home.rows[0];
+    // Nearby sales: board data, only under a live DLA agreement for this agent (or the whole brokerage).
+    const canSee = (await tx.query<{ ok: boolean }>(`select org_has_feed($1, 'dla', $2) as ok`, [actor.orgId, actor.userId])).rows[0]?.ok === true;
+    const sold = hm?.lat != null && hm.lng != null && canSee ? (await tx.query<{ address: string; price: string; date: string; distance: number; beds: number | null }>(
+      `select concat_ws(' ', l.street_number, l.street_name) as address, l.sold_price as price, l.closing_date::text as date,
+              round(st_distance(geography(st_makepoint(l.longitude, l.latitude)), geography(st_makepoint($2, $1))))::int as distance, l.beds
+       from listings l
+       where l.sold_price is not null and l.closing_date > current_date - 365 and l.latitude is not null
+         and st_dwithin(geography(st_makepoint(l.longitude, l.latitude)), geography(st_makepoint($2, $1)), 2000)
+         and ($3::text is null or l.property_type::text = $3)
+       order by distance limit 4`, [hm.lat, hm.lng, hm.property_type])).rows : [];
+    const history = hm ? (await tx.query<{ date: string; mid: string }>(
+      `select distinct on (date_trunc('month', as_of)) as_of::text as date, mid from valuations where property_id = $1 and mid is not null
+       order by date_trunc('month', as_of), as_of desc limit 24`, [hm.property_id])).rows : [];
+    const eng = (await tx.query<{ opens30: number; last_days: number | null }>(
+      `select count(*) filter (where type in ('email_open','portal_view') and occurred_at > now() - interval '30 days')::int as opens30,
+              extract(day from now() - max(occurred_at) filter (where type in ('email_open','portal_view')))::int as last_days
+       from events where contact_id = $1`, [contactId])).rows[0]!;
+    return { c: c.rows[0], home: hm, nearby: sold, history, eng, perm: perm.rows[0]!, score: score.rows[0], reply: reply.rows[0], story: story.rows, sold: await pendingSold(tx, contactId) };
   });
   if (!data) notFound();
   const me = (await getPool().query<{ n: string | null }>('select full_name as n from users where id = $1', [actor.userId])).rows[0]?.n ?? '';
@@ -88,6 +110,20 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   const callBlocked = !!data.perm.internal_dnc || data.perm.call_status === 'blocked';
   const h = data.home;
   const phone = data.c.mobile_e164 ?? data.c.phone_e164;
+  const profile: HomeProfileData | null = h ? {
+    firstName: first, address: `${h.unit ? `${h.unit}-` : ''}${h.address_line}`, city: h.city,
+    details: [h.property_type?.replace('_apt', '').replace('_', ' '), h.beds && `${h.beds} bd`, h.baths && `${Number(h.baths)} ba`, h.sqft && `${h.sqft.toLocaleString('en-CA')} sq ft`].filter(Boolean).join(' · '),
+    low: h.low ? Number(h.low) : null, mid: h.mid ? Number(h.mid) : null, high: h.high ? Number(h.high) : null, asOf: h.as_of, comps: h.comps,
+    purchasePrice: h.purchase_price ? Number(h.purchase_price) : null, closingDate: h.closing_date,
+    equityMid: h.eq_mid ? Number(h.eq_mid) : null,
+    anniversary: h.closing_date ? nextYearly(h.closing_date, today) : null,
+    birthday: data.c.birthday ? nextYearly(data.c.birthday, today) : null,
+    insights: homeInsights({ firstName: first, purchasePrice: h.purchase_price ? Number(h.purchase_price) : null, closingDate: h.closing_date,
+      valueMid: h.mid ? Number(h.mid) : null, equityMid: h.eq_mid ? Number(h.eq_mid) : null, renewalMonth: h.renewal_month,
+      nearbySold: data.nearby.map((n) => ({ price: Number(n.price), date: n.date, distanceM: n.distance })), opensLast30: data.eng.opens30, lastOpenedDaysAgo: data.eng.last_days }, today),
+    sold: data.nearby.map((n) => ({ address: n.address, price: Number(n.price), date: n.date, distance: n.distance, beds: n.beds })),
+    history: data.history.map((x) => ({ date: x.date, mid: Number(x.mid) })), opens30: data.eng.opens30,
+  } : null;
   const scoreTone = (data.score?.score ?? 0) >= 70 ? 'success' : (data.score?.score ?? 0) >= 45 ? 'warning' : 'neutral';
 
   // Sending a valuation: a ready draft built only from the report's own numbers and sales.
@@ -106,7 +142,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   } : null;
 
   return (
-    <Page title={name} back={{ href: '/people', label: 'People' }}
+    <Page title={name} width="lg" back={{ href: "/people", label: "People" }}
       actions={<a href={`/valuations/new?contact=${contactId}`} className="inline-flex h-10 items-center gap-2 rounded-md bg-card px-4 text-sm font-medium shadow-xs ring-1 ring-inset ring-border transition-colors hover:bg-muted"><Calculator className="size-4" />Prepare valuation</a>}>
       {data.sold ? <HomeSoldSheet eventId={data.sold.id} firstName={data.c.first_name ?? 'They'} price={data.sold.sold_price} /> : null}
 
@@ -119,6 +155,11 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
         ) : null}
       </div>
 
+      {profile ? <HomeProfile d={profile} /> : (
+        <div className="flex items-center gap-4 rounded-xl bg-muted/50 p-6 ring-1 ring-inset ring-border/60"><Orb size={36} mood="thinking" />
+          <div><div className="font-semibold">Finding {first}&apos;s home</div><p className="text-[15px] text-muted-foreground">We match their address to the board record, then pull the home details, purchase history and nearby sales.</p></div></div>)}
+      <BirthdayForm contactId={contactId} value={data.c.birthday} firstName={first} />
+
       <Composer contactId={contactId} firstName={first} agentFirst={me.split(' ')[0] ?? ''}
         email={{ allowed: email.allowed && !!data.c.email, reason: data.c.email ? email.reason : 'No email address on file.', to: data.c.email }}
         sms={{ allowed: sms.allowed && !!data.c.mobile_e164, reason: data.c.mobile_e164 ? sms.reason : 'No mobile number on file.', to: data.c.mobile_e164 ? phoneFmt(data.c.mobile_e164) : null }}
@@ -129,23 +170,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
 
       <AfterCall contactId={contactId} firstName={first} phone={callBlocked ? null : phone} open={doAction === 'call'} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2"><Home className="size-5 text-violet" />Home</CardTitle></CardHeader>
-          <CardContent className="grid gap-2">
-            {h ? (<>
-              <div>{h.unit ? `${h.unit}-` : ''}{h.address_line}, {h.city}</div>
-              <div className="text-[15px] text-muted-foreground">{[h.property_type?.replace('_apt', ''), h.beds && `${h.beds} bd`, h.baths && `${Number(h.baths)} ba`, h.sqft && `${h.sqft.toLocaleString('en-CA')} sq ft`].filter(Boolean).join(' · ')}</div>
-              {h.mid && h.low && h.high ? (<>
-                <MoneyRange low={Number(h.low)} high={Number(h.high)} className="mt-2 block text-[30px] font-semibold tracking-tight tabular-nums" />
-                <RangeBar low={Number(h.low)} mid={Number(h.mid)} high={Number(h.high)} />
-                <p className="text-[15px] text-muted-foreground">Most likely about {money(Number(h.mid))}. Based on {h.comps ?? 'several'} similar homes sold nearby, as of {h.as_of}.</p>
-              </>) : <p className="text-[15px] text-muted-foreground">No value yet. We&apos;ll ask {first} 3 quick questions to get one.</p>}
-              {h.purchase_price && h.closing_date ? <p className="text-[15px] text-muted-foreground">Bought {h.closing_date.slice(0, 4)} for {money(Number(h.purchase_price))}</p> : null}
-            </>) : <p className="flex items-center gap-3 text-muted-foreground"><Orb size={28} mood="thinking" />Finding their home…</p>}
-          </CardContent>
-        </Card>
-
+      <div className="grid gap-4">
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2"><Landmark className="size-5 text-violet" />Mortgage and equity</CardTitle></CardHeader>
           <CardContent className="grid gap-3">

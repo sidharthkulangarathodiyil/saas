@@ -127,3 +127,11 @@ export async function saveNote(_p: SendState, form: FormData): Promise<SendState
     return { ok: 'Note saved.' };
   });
 }
+
+/** Birthday (agent-entered). Kept as a date only; shown as "in N days" on Today and the profile. */
+export async function saveBirthday(contactId: string, birthday: string | null) {
+  const a = await requireActor();
+  if (birthday && !/^\d{4}-\d{2}-\d{2}$/.test(birthday)) return;
+  await withOrg(a.orgId, (tx) => tx.query(`update contacts set birthday = $2, birthday_source = case when $2::date is null then null else 'agent' end where id = $1`, [contactId, birthday]));
+  revalidatePath(`/contacts/${contactId}`);
+}

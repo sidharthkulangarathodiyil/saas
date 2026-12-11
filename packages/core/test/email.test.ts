@@ -27,3 +27,19 @@ test('home report: CASL footer, escaping, range and change', () => {
     assert.ok(part.includes('not an appraisal'));
   }
 });
+
+test('home report: rich sections appear only with data, brand colour and photo are validated', () => {
+  const base = { firstName: 'Priya', agentName: 'Sid', brokerageName: 'B', mailingAddress: '1 Main St', agentEmail: 's@x.ca', address: '42 Elmwood Ave N',
+    value: { low: 1_479_000, mid: 1_565_500, high: 1_651_000, basis: 'Based on 6 sales.' }, changePct: null, areaStory: null,
+    portalUrl: 'https://k/h', unsubscribeUrl: 'https://k/u', prefsUrl: 'https://k/p', monthLabel: 'December' };
+  const plain = renderHomeReport(base);
+  assert.ok(!plain.html.includes('Sold near you') && !plain.html.includes('Since you bought'));
+  const rich = renderHomeReport({ ...base, brandColor: '#123abc', agentPhotoUrl: 'https://cdn.example/p.jpg', purchase: { price: 1_120_000, year: 2018 }, equityMid: 970_000,
+    nearbySold: [{ address: '38 Elmwood Ave N', price: 1_612_000, date: '2026-11-20' }], insights: ['Up about $446K since you bought.'], keyDate: 'Happy home anniversary!' });
+  assert.match(rich.html, /background:#123abc/);
+  assert.match(rich.html, /\+\$446K/);
+  assert.match(rich.html, /Sold near you[\s\S]*\$1,612,000/);
+  assert.match(rich.text, /up about \$446K since you bought in 2018/);
+  const bad = renderHomeReport({ ...base, brandColor: 'red;x:expression(1)', agentPhotoUrl: 'javascript:alert(1)' });
+  assert.ok(!bad.html.includes('expression') && !bad.html.includes('javascript:'));
+});

@@ -15,6 +15,10 @@ import {
 import { requireActor } from '@/lib/session';
 import { Stagger, Count } from '@/components/keyline/motion';
 import { CopyLink } from '@/components/keyline/copy-link';
+import { GetStarted, type StartStep } from '@/components/keyline/get-started';
+import { ActivityFeed } from '@/components/keyline/live-activity';
+import { UpcomingDates, type UpcomingDate } from '@/components/keyline/upcoming-dates';
+import { nextYearly } from '@keyline/core';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
@@ -56,7 +60,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const book = actor.role === 'assistant' && actor.worksForUserId ? actor.worksForUserId : actor.userId;
   const today = toISODate(new Date());
 
-  const { rows, mail, auto } = await withOrg(actor.orgId, async (tx) => {
+  const { rows, mail, auto, setup, dates } = await withOrg(actor.orgId, async (tx) => {
     const rows = (await tx.query<Row>(
       `with ev as (
          select contact_id,
@@ -129,7 +133,21 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
        from (select 1) x
        left join auto_report_settings a on a.user_id = $1 and a.org_id = $2
        left join sending_health h on h.user_id = $1 and h.org_id = $2`, [book, actor.orgId])).rows[0]!;
-    return { rows, mail, auto };
+    // First-run journey: what this agent has done so far.
+    const setup = (await tx.query<{ contacts: number; matched: number; data_live: boolean; brand: boolean; reports_on: boolean; sent_any: boolean }>(
+      `select (select count(*)::int from contacts where assigned_user_id = $1 and status = 'active') as contacts,
+              (select count(distinct o.contact_id)::int from ownerships o join contacts c on c.id = o.contact_id where c.assigned_user_id = $1 and o.ended_at is null) as matched,
+              org_has_feed($2, 'dla', $1) as data_live,
+              exists (select 1 from memberships m join organizations o on o.id = m.org_id where m.user_id = $1 and m.org_id = $2 and (m.email_color is not null or m.email_photo_url is not null or m.email_sign_off is not null or o.brand_color is not null)) as brand,
+              exists (select 1 from auto_report_settings where user_id = $1 and org_id = $2 and every_months is not null and owners_home_report) as reports_on,
+              exists (select 1 from reports_sent r join contacts c on c.id = r.contact_id where c.assigned_user_id = $1) as sent_any`, [book, actor.orgId])).rows[0]!;
+    // Birthdays and home anniversaries; the next 30 days are worked out below.
+    const dates = (await tx.query<{ id: string; name: string; birthday: string | null; bought: string | null }>(
+      `select c.id, concat_ws(' ', c.first_name, c.last_name) as name, c.birthday::text as birthday,
+              (select o.closing_date::text from ownerships o where o.contact_id = c.id and o.ended_at is null and o.closing_date is not null order by o.closing_date desc limit 1) as bought
+       from contacts c where c.assigned_user_id = $1 and c.status = 'active' and c.merged_into is null
+         and (c.birthday is not null or exists (select 1 from ownerships o where o.contact_id = c.id and o.closing_date is not null))`, [book])).rows;
+    return { rows, mail, auto, setup, dates };
   });
 
   const now = new Date();
@@ -198,6 +216,22 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const actionHref = (f: TodayItem) => `/contacts/${f.contactId}?do=${f.action}`;
   const ActionIcon = ({ a }: { a: string }) => a === 'reply' ? <MessageCircle className="size-4" /> : a === 'call' ? <Phone className="size-4" /> : <Mail className="size-4" />;
 
+  const todayIso = torontoNow.toISOString().slice(0, 10);
+  const startSteps: StartStep[] = [
+    { key: 'import', done: setup.contacts > 0, title: 'Bring in your past clients', line: 'Upload a CSV from your CRM or a spreadsheet.', href: '/people/import', cta: 'Import clients' },
+    { key: 'match', done: setup.contacts > 0 && setup.matched >= Math.max(1, Math.floor(setup.contacts * 0.5)), title: 'Match their homes', line: setup.contacts ? `${setup.matched} of ${setup.contacts} homes matched to the board record.` : 'We find each client’s home and its history.', href: '/people/matching', cta: 'See matching' },
+    { key: 'data', done: setup.data_live, title: 'Connect TREB data', line: 'Sign once in PropTx so values and nearby sales flow in.', href: '/me/data', cta: 'Connect' },
+    { key: 'brand', done: setup.brand, title: 'Make the email yours', line: 'Your colour, photo and sign-off on every report.', href: '/me/email', cta: 'Design your email' },
+    { key: 'reports', done: setup.reports_on, title: 'Turn on monthly reports', line: 'Each client gets their home value every month.', href: '/consent', cta: 'Choose who receives them' },
+    { key: 'first', done: setup.sent_any, title: 'First reports go out', line: 'Opens and visits then appear live on this screen.', href: '/me/email', cta: 'Preview a report' },
+  ];
+  const upcoming: UpcomingDate[] = dates.flatMap((d) => {
+    const out: UpcomingDate[] = [];
+    if (d.birthday) { const n = nextYearly(d.birthday, todayIso); if (n.days <= 30) out.push({ contactId: d.id, name: d.name, kind: 'birthday', on: n.on, days: n.days, years: n.years }); }
+    if (d.bought) { const n = nextYearly(d.bought, todayIso); if (n.days <= 30 && n.years >= 1) out.push({ contactId: d.id, name: d.name, kind: 'anniversary', on: n.on, days: n.days, years: n.years }); }
+    return out;
+  }).sort((a, b) => a.days - b.days).slice(0, 8);
+
   return (
     <main className="kl-rise mx-auto grid max-w-6xl gap-6 px-4 py-6 md:px-6 md:py-8">
       {/* Greeting + whole-book numbers */}
@@ -218,6 +252,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           ))}
         </Stagger>
       </section>
+
+      <GetStarted steps={startSteps} />
 
       <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid content-start gap-4">
@@ -286,6 +322,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </div>
 
         <aside className="grid content-start gap-4">
+          <ActivityFeed />
+          <UpcomingDates items={upcoming} />
           {/* Autopilot */}
           <div className="grid gap-4 rounded-xl bg-card p-5 shadow-card">
             <div className="flex items-center justify-between">
