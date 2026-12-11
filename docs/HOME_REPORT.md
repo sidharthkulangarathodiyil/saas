@@ -26,3 +26,10 @@ No live client messages are needed to review this slice.
 The Report Desk uses a homeowner setup dialog with the existing agent sign-up link or CSV import. It does not send invites. The right rail shows up to three pending homeowner approvals, scoped to the acting agent, and links to the existing review workflow.
 
 The dashboard exposes the same sample report as web or email. The email preview uses the production renderer with public demo data and never calls a mail provider. The only onboarding entry point is the Add homeowners dialog. Clicking a review row takes the agent to that request. Chart, rows and preview transitions respect reduced motion.
+
+## Product flow: brokerage to homeowner
+
+1. The broker invites agents through the existing team page. Use role permissions and seat management; never put one agent's book in another's workspace.
+2. Agents import names, consent evidence where available, and property details. The setup screen counts imported clients, homes linked, matches in progress, cases for review, and available estimates directly from the tenant-scoped book. “Estimate available” is not approval to send.
+3. Distinguish a linked address from a high-confidence match. Send ambiguous matches to a review queue; carry the source, date, and permitted use of property facts, purchased price, comps, and valuations into the homeowner profile. Do not expose closed-sale facts except where an applicable feed agreement permits the intended surface. Validate estimates against held-out sales; AI may explain verified inputs but should not invent a sale price or match.
+4. Preview the branded email and web report before the first send. The existing calendar-month email job is not an exact 30-day schedule. Track delivery, recorded opens, clicks, portal views, and explicit requests separately, with a higher priority for replies or requests than opens. Birthday and property anniversary reminders are a separate feature: use customer-supplied dates and verified closing dates, preserve missing dates as unknown, and do not derive birthdays from MLS.

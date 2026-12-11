@@ -13,7 +13,7 @@ export default function ImportPage() {
       {state.step === 'done' ? (
         <Card className="grid gap-3 p-6">
           <h2 className="flex items-center gap-2 text-[22px] font-semibold"><CheckCircle2 className="size-6 text-success" />{state.saved} people added</h2>
-          <p className="text-muted-foreground">We're finding their homes now. You'll see values in a few minutes.</p>
+          <p className="text-muted-foreground">Clients with addresses are queued for matching. Check the setup screen for matches and addresses that need review.</p>
           {state.skippedExisting ? <p className="text-muted-foreground">{state.skippedExisting} were already in People, so we left them as they were.</p> : null}
           {state.duplicatesInFile ? <p className="text-muted-foreground">{state.duplicatesInFile} appeared twice in the file; we kept the first.</p> : null}
           {state.problems.length ? (
@@ -22,7 +22,7 @@ export default function ImportPage() {
               <ul className="mt-2 grid gap-1 text-sm text-muted-foreground">{state.problems.slice(0, 50).map((p, i) => <li key={i}>Row {p.line}: {p.message}{p.raw ? ` ("${p.raw}")` : ''}</li>)}</ul>
             </details>
           ) : null}
-          <Button asChild variant="primary" size="lg"><a href="/today">Go to Today</a></Button>
+          <Button asChild variant="primary" size="lg"><a href="/today/setup">Check home matches</a></Button>
         </Card>
       ) : (
         <Card>

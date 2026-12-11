@@ -55,6 +55,7 @@ export function ReportWorkspace({ stats, pending, signupUrl, recent, reports, as
     <header className={styles.top}>
       <div className={styles.topText}><h1>Report desk</h1><p className={styles.workDate}>{longDate.format(date(asOf))}{preview ? ' · Sample workspace' : ''}</p></div>
       <div className={styles.topActions}>
+        <a className={styles.setupShortcut} href={preview ? '/workspace-preview/setup' : '/today/setup'}>Set up reports <ArrowUpRight size={14} aria-hidden="true"/></a>
         <a className={styles.mobilePreview} href="/report-preview">Sample report <ArrowUpRight size={14} aria-hidden="true"/></a>
         <HomeownerOnboarding url={signupUrl} sample={preview}/>
       </div>

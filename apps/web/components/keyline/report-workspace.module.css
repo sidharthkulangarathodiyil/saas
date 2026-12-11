@@ -101,3 +101,5 @@
 @media(prefers-reduced-motion:no-preference){.enrolDialog[open]{animation:enrol-enter .18s ease-out both}.enrolDialog[open]::backdrop{animation:enrol-fade .18s ease both}}
 @keyframes enrol-enter{from{opacity:0;transform:translateY(7px) scale(.988)}to{opacity:1;transform:none}}
 @keyframes enrol-fade{from{opacity:0}to{opacity:1}}
+
+.setupShortcut{display:inline-flex;gap:5px;align-items:center;color:#f0be9d;font-size:12px;padding:7px 5px}.setupShortcut:hover{text-decoration:underline;text-underline-offset:4px}

@@ -96,7 +96,7 @@ function Brand({ sample }: { sample?: boolean }) {
 export function AppShell({ user, children, sample }: { user: ShellUser; children: React.ReactNode; sample?: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const darkWorkspace = sample || pathname === '/today';
+  const darkWorkspace = sample || pathname === '/today' || pathname === '/today/setup';
   return (
     <div className={cn("min-h-dvh bg-background md:grid md:grid-cols-[190px_minmax(0,1fr)] xl:grid-cols-[212px_minmax(0,1fr)]", darkWorkspace && studio.studio)}>
       {/* Sidebar (desktop) */}
