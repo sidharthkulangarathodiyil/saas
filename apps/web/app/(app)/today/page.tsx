@@ -14,15 +14,17 @@ export default async function TodayPage() {
   }>(`select
     (select count(*)::int from reports_sent r join contacts c on c.id = r.contact_id
       where c.assigned_user_id = $1 and r.kind = 'home' and r.message_id is not null
-        and r.sent_at >= now() - interval '30 days') as sent,
+        and r.sent_at >= (((now() at time zone 'America/Toronto')::date - 29)::timestamp at time zone 'America/Toronto')) as sent,
     (select count(*)::int from homeowner_accounts where agent_user_id = $1 and status = 'pending') as pending,
     (select count(*)::int from contacts where assigned_user_id = $1 and status = 'active' and merged_into is null) as contacts`,
     [agent])).rows[0]!;
-    const recent = (await tx.query<{ day: string; count: number }>(`select
-      to_char(r.sent_at at time zone 'America/Toronto', 'YYYY-MM-DD') as day, count(*)::int as count
+    const recent = (await tx.query<{ day: string; count: number; opened: number }>(`select
+      to_char(r.sent_at at time zone 'America/Toronto', 'YYYY-MM-DD') as day, count(*)::int as count,
+      count(*) filter (where m.opened_at is not null)::int as opened
       from reports_sent r join contacts c on c.id = r.contact_id
+      join messages m on m.id = r.message_id and m.org_id = c.org_id and m.contact_id = c.id
       where c.assigned_user_id = $1 and r.kind = 'home' and r.message_id is not null
-        and r.sent_at >= now() - interval '30 days'
+        and r.sent_at >= (((now() at time zone 'America/Toronto')::date - 29)::timestamp at time zone 'America/Toronto')
       group by 1 order by 1 desc`, [agent])).rows;
     const reports = (await tx.query<SentReport>(`select r.id::text, c.id::text as "contactId",
       coalesce(nullif(trim(concat_ws(' ', c.first_name, c.last_name)), ''), 'Unnamed homeowner') as name,
@@ -30,7 +32,7 @@ export default async function TodayPage() {
       (m.opened_at is not null) as opened
       from reports_sent r join contacts c on c.id = r.contact_id
       join messages m on m.id = r.message_id and m.org_id = c.org_id and m.contact_id = c.id
-      where c.assigned_user_id = $1 and r.kind = 'home' and r.sent_at >= now() - interval '30 days'
+      where c.assigned_user_id = $1 and r.kind = 'home' and r.sent_at >= (((now() at time zone 'America/Toronto')::date - 29)::timestamp at time zone 'America/Toronto')
       order by r.sent_at desc, r.id desc limit 60`, [agent])).rows;
     return { stats, recent, reports };
   });

@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, CalendarDays, ChevronRight, ClipboardCheck, Mail, Users, UserRoundPlus } from 'lucide-react';
-import { ReportHistory, type SentReport } from './report-history';
+import type { SentReport } from './report-history';
+import { ReportAnalytics, type DailyReports } from './report-analytics';
 import styles from './report-workspace.module.css';
 
 const date = (value: string) => new Date(value + 'T12:00:00Z');
@@ -11,7 +12,7 @@ const num = new Intl.NumberFormat('en-CA');
 
 type WorkspaceProps = {
   stats: { sent: number; pending: number; contacts: number };
-  recent: { day: string; count: number }[];
+  recent: DailyReports[];
   reports: SentReport[];
   asOf: string;
   preview?: boolean;
@@ -39,7 +40,7 @@ export function ReportWorkspace({ stats, recent, reports, asOf, preview = false 
             <div><dt><Users size={14} aria-hidden="true"/>Contacts</dt><dd><strong>{num.format(stats.contacts)}</strong><small>Active clients</small></dd></div>
           </dl>
         </div>
-        <ReportHistory reports={reports} sample={preview}/>
+        <ReportAnalytics days={recent} asOf={asOf} reports={reports} sample={preview}/>
       </div>
       <aside className={styles.rail} aria-labelledby="activity-heading">
         <div className={styles.sectionHeading}><div><h2 id="activity-heading">Activity</h2><p>Reports and approvals</p></div><CalendarDays size={17} strokeWidth={1.65} aria-hidden="true"/></div>

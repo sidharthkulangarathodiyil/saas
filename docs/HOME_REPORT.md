@@ -12,7 +12,7 @@ Brokerages and agents pay to send homeowners one clear, branded valuation and ma
 
 ## Visual direction
 
-Keep app chrome white and neutral. Keep the agent workspace operational: one tight metric strip, a report ledger, a compact activity rail, and a small preview link rather than a promotional hero. Reserve directional light and restrained shadows for places where they help the hierarchy. Keep navigation and filters flat, without capsule tabs. Honour reduced-motion preferences. For people, properties and testimonials, use authentic approved photography; never manufacture a client or use unrelated imagery as the subject property. Use original SVG and selective 3D only for abstract graphics.
+Keep the homeowner report white and editorial. Scope the graphite theme to the agent dashboard and its sample route. Keep the agent workspace operational: one tight metric strip, one ECharts activity chart, a report ledger, a compact activity rail, and a small preview link rather than a promotional hero. Reserve directional light and restrained shadows for places where they help the hierarchy. Keep navigation and filters flat, without capsule tabs. Chart totals use sent reports and tracked opens; no open tracked does not mean the report was unread. Date filters work by keyboard, and chart and Motion transitions honour reduced-motion preferences. For people, properties and testimonials, use authentic approved photography; never manufacture a client or use unrelated imagery as the subject property. Use original SVG and selective 3D only for abstract graphics.
 
 ## What still needs to ship
 

@@ -1,0 +1,11 @@
+.studio{color-scheme:dark;background:radial-gradient(ellipse at 83% 0%,#252238 0%,transparent 43%),#13151c;color:#eef0f7}
+.studio [data-studio-part=sidebar]{background:linear-gradient(167deg,#181922,#101117 80%);border-color:#2d2d39}
+.studio [data-studio-part=brand]{color:#f4f1fc}.studio [data-studio-part=brand]>span:first-child{background:#b5a7ed;color:#201b2d;box-shadow:0 1px 9px #a98cff50}
+.studio [data-studio-part=nav] span{color:#a6a9bc}.studio [data-studio-part=nav] a{color:#c2c5d4;border-radius:2px}
+.studio [data-studio-part=nav] a:hover{background:#2a2a36;color:#faf8ff}
+.studio [data-studio-part=nav] a[aria-current=page]{border-color:#bbaaef!important;background:linear-gradient(90deg,#383150,#252334);color:#eae2ff}.studio [data-studio-part=nav] a[aria-current=page] span{color:#eae2ff}
+.studio [data-studio-part=topbar]{color:#e7e8f4;background:#171923e8;border-color:#313141}.studio [data-studio-part=topbar] input{background:#20222d;border-color:#343648;color:#f1f2fa}.studio [data-studio-part=topbar] input::placeholder{color:#aeb1c5}
+.studio [data-studio-part=topbar] form svg,.studio [data-studio-part=topbar] a span{color:#acafc5}
+.studio [data-studio-part=topbar] a:hover,.studio [data-studio-part=topbar] button:hover{background:#303043}
+.studio [data-studio-part=topbar] a>span:first-child{color:#e9ddff;background:#3d3556}
+.studio :focus-visible{outline-color:#bbaaf8}

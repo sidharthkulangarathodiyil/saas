@@ -14,9 +14,13 @@ export default function WorkspacePreview() {
     {name: 'Taylor Bennett', sentOn: '2026-12-08', opened: false},
     {name: 'Robin Clarke', sentOn: '2026-12-07', opened: true},
   ].map((report, i) => ({...report, id: `sample-${i}`, contactId: `sample-${i}`}));
+  const counts = [1,0,2,0,4,2,0,3,1,4,0,2,3,1,0,5,1,2,0,4,6,4,2,3,8,0,8,11,18,24];
+  const recent = counts.map((count, i) => {
+    const d = new Date('2026-12-10T12:00:00Z');
+    d.setUTCDate(d.getUTCDate() + i - (counts.length-1));
+    return { day: d.toISOString().slice(0,10), count, opened: Math.round(count * (.34 + (i % 5) * .082)) };
+  }).reverse().filter(row => row.count > 0);
   return <AppShell sample user={{ name: 'Alex Chen', email: 'Sample workspace', isBroker: true, demo: false, inbox: 2, approvals: 4 }}>
-    <ReportWorkspace preview asOf="2026-12-10" reports={reports} stats={{ sent: 128, pending: 4, contacts: 143 }} recent={[
-      { day: '2026-12-10', count: 24 }, { day: '2026-12-09', count: 18 }, { day: '2026-12-08', count: 11 }, { day: '2026-12-07', count: 8 },
-    ]}/>
+    <ReportWorkspace preview asOf="2026-12-10" reports={reports} stats={{ sent: counts.reduce((a,b)=>a+b,0), pending: 4, contacts: 143 }} recent={recent}/>
   </AppShell>;
 }
