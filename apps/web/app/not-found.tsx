@@ -6,7 +6,7 @@ export default function NotFound() {
         <p className="text-sm font-medium text-muted-foreground">404</p>
         <h1 className="text-2xl font-semibold tracking-tight">We couldn't find that page</h1>
         <p className="text-muted-foreground">The link may be old, or the page has moved.</p>
-        <Link href="/" className="inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground">Go home</Link>
+        <Link href="/" className="inline-flex h-10 items-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground">Go home</Link>
       </div>
     </main>
   );

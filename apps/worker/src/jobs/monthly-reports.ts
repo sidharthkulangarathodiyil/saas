@@ -130,7 +130,7 @@ async function send(ag: Agent, contactId: string, to: string, email: { subject: 
     body: JSON.stringify({
       From: `"${ag.full_name.replace(/["\\\r\n<>]/g, '')}" <${process.env.REPORT_EMAIL_FROM_LOCAL ?? 'reports'}@${process.env.REPORT_EMAIL_DOMAIN ?? 'mail.keyline.ca'}>`,
       ReplyTo: ag.email, To: to, Subject: email.subject, HtmlBody: email.html, TextBody: email.text,
-      MessageStream: process.env.REPORT_EMAIL_STREAM ?? 'broadcast', TrackOpens: true,
+      MessageStream: process.env.REPORT_EMAIL_STREAM ?? 'broadcast', TrackOpens: true, TrackLinks: 'HtmlOnly',
       Headers: [{ Name: 'List-Unsubscribe', Value: `<${base}/u/${unsub}>` }, { Name: 'List-Unsubscribe-Post', Value: 'List-Unsubscribe=One-Click' }],
     }),
   }).then((r) => { if (!r.ok && r.status >= 500) throw new Error(`Postmark HTTP ${r.status}`); return r; }), db);

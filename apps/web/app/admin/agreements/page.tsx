@@ -53,8 +53,8 @@ export default async function Agreements({ searchParams }: { searchParams: Promi
         <Stat label="Waiting for a broker" value={counts.broker} tone={Number(counts.broker) ? 'warning' : undefined} />
         <Stat label="Expiring in 30 days" value={counts.expiring} tone={Number(counts.expiring) ? 'danger' : undefined} />
       </div>
-      <nav className="flex w-fit gap-1 rounded-full bg-muted p-1">{tabs.map(([v, l]) => (
-        <a key={v} href={`?f=${v}`} aria-current={f === v ? 'page' : undefined} className={`rounded-full px-4 py-2 text-sm font-medium ${f === v ? 'bg-card shadow-card' : 'text-muted-foreground hover:text-foreground'}`}>{l}</a>))}</nav>
+      <nav className="flex w-fit gap-1 rounded-md bg-muted p-1">{tabs.map(([v, l]) => (
+        <a key={v} href={`?f=${v}`} aria-current={f === v ? 'page' : undefined} className={`rounded-md px-4 py-2 text-sm font-medium ${f === v ? 'bg-card shadow-card' : 'text-muted-foreground hover:text-foreground'}`}>{l}</a>))}</nav>
 
       {rows.length === 0 ? <Card className="p-10 text-center text-muted-foreground">Nothing here. Agreements appear when an agent starts "Connect TREB data" in their account.</Card> : null}
       <div className="grid gap-4">

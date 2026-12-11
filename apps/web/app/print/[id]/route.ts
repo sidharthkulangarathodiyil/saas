@@ -19,11 +19,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const qr = await QRCode.toString(`${process.env.APP_BASE_URL}/q/${c.qr_token}`, { type: 'svg', errorCorrectionLevel: 'M', margin: 2 });
   const hanger = c.kind === 'door_hanger';
   const W = hanger ? 3.75 : 6.25, H = hanger ? 8.75 : 4.25;
-  const brand = /^#[0-9a-f]{6}$/i.test(c.color ?? '') ? c.color! : '#d1006f';
+  const brand = /^#[0-9a-f]{6}$/i.test(c.color ?? '') ? c.color! : '#030712';
   const q = hanger ? 1.6 : 1.3;
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Print</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-<style>@page{size:${W}in ${H}in;margin:0}body{margin:0;font-family:Poppins,Arial,sans-serif;color:#14121f}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>@page{size:${W}in ${H}in;margin:0}body{margin:0;font-family:Inter,Arial,sans-serif;color:#030712}
 .page{position:relative;width:${W}in;height:${H}in;overflow:hidden;background:#fff}
 .glow{position:absolute;inset:0;background:radial-gradient(60% 40% at 30% ${hanger ? '30%' : '60%'},${brand}22,transparent)}
 .safe{position:absolute;inset:.25in;display:flex;flex-direction:column;gap:.14in}
@@ -34,7 +34,7 @@ ${hanger ? '<div style="width:1.2in;height:1.2in;border-radius:50%;border:.06in 
 <div style="font-size:10.5pt;line-height:1.35">Scan for a free estimate, updated every month. No calls unless you ask.</div>
 <div class="qr">${qr}</div>
 <div style="margin-top:auto;font-size:9pt;line-height:1.35"><strong>${esc(c.agent)}</strong>, REALTOR®${c.phone ? ' · ' + esc(c.phone) : ''}<br>${esc(c.brokerage ?? '')}<br>
-<span style="font-size:7pt;color:#5c5870">Not intended to solicit properties currently listed for sale or buyers under contract.</span></div>
+<span style="font-size:7pt;color:#4b5563">Not intended to solicit properties currently listed for sale or buyers under contract.</span></div>
 </div></div></body></html>`;
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }

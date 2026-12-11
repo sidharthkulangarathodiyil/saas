@@ -23,19 +23,19 @@ export default function SignUpPage() {
 
   if (sentTo) return (
     <AuthShell title="Check your email" sub={`We sent a link to ${sentTo}. Tap it to confirm and continue.`}>
-      <a href="/sign-in" style={{ color: '#6d3ff2', fontWeight: 500 }}>Back to sign in</a>
+      <a href="/sign-in" className="font-medium text-violet hover:underline">Back to sign in</a>
     </AuthShell>
   );
 
   return (
-    <AuthShell title="Start free" sub="For REALTORS® in Canada. No card needed.">
-      <form onSubmit={onSubmit} style={{ display: 'grid', gap: 16 }}>
+    <AuthShell title="Start free" sub="Import your past clients and see who to call this week. No card needed.">
+      <form onSubmit={onSubmit} className="grid gap-4">
         <Field name="name" label="Your name" autoComplete="name" required />
         <Field name="email" type="email" label="Work email" autoComplete="email" required />
         <Field name="password" type="password" label="Password (10+ characters)" autoComplete="new-password" minLength={10} required />
         {error ? <ErrorLine>{error}</ErrorLine> : null}
         <BigButton disabled={busy}>{busy ? 'Creating…' : 'Create account'}</BigButton>
-        <p style={{ margin: 0, fontSize: 14, color: '#5c5870' }}>Have an account? <a href="/sign-in" style={{ color: '#6d3ff2', fontWeight: 500 }}>Sign in</a></p>
+        <p className="m-0 text-sm text-muted-foreground">Have an account? <a href="/sign-in" className="font-medium text-violet hover:underline">Sign in</a></p>
       </form>
     </AuthShell>
   );

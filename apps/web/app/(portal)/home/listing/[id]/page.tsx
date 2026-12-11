@@ -21,18 +21,18 @@ export default async function Listing({ params }: { params: Promise<{ id: string
      order by coalesce(closing_date, list_date) desc nulls last limit 6`, [l.postal_code, l.street_number, l.unit, id])).rows;
   const money = (n: string | number) => '$' + Math.round(Number(n)).toLocaleString('en-CA');
   return (
-    <main style={{ maxWidth: 560, margin: '0 auto', padding: '32px 20px', fontFamily: 'Poppins, system-ui, sans-serif', color: '#14121f', display: 'grid', gap: 14 }}>
-      <a href="/home/search" style={{ color: '#6d3ff2', textDecoration: 'none', fontWeight: 500 }}>← Search</a>
+    <main style={{ maxWidth: 560, margin: '0 auto', padding: '32px 20px', fontFamily: 'Inter, system-ui, sans-serif', color: '#030712', display: 'grid', gap: 14 }}>
+      <a href="/home/search" style={{ color: '#111827', textDecoration: 'none', fontWeight: 500 }}>← Search</a>
       <div style={{ fontSize: 30, fontWeight: 600 }}>{money(l.list_price)}</div>
       <div>{l.unit ? `${l.unit}-` : ''}{l.street_number} {l.street_name}, {l.city}</div>
-      <div style={{ color: '#5c5870' }}>{[l.beds && `${l.beds} beds`, l.baths && `${l.baths} baths`, l.sqft && `${l.sqft.toLocaleString('en-CA')} sq ft`, l.property_type.replace('_apt', '')].filter(Boolean).join(' · ')}{l.list_date ? ` · listed ${l.list_date}` : ''}</div>
+      <div style={{ color: '#4b5563' }}>{[l.beds && `${l.beds} beds`, l.baths && `${l.baths} baths`, l.sqft && `${l.sqft.toLocaleString('en-CA')} sq ft`, l.property_type.replace('_apt', '')].filter(Boolean).join(' · ')}{l.list_date ? ` · listed ${l.list_date}` : ''}</div>
       <section style={{ background: '#fff', borderRadius: 20, padding: 18, boxShadow: '0 8px 24px rgba(59,10,87,.06)' }}>
         <strong>History of this home</strong>
-        {history.length ? history.map((h, i) => <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #efebf8' }}><span>{h.status === 'sold' ? 'Sold' : h.status}</span><span style={{ color: '#5c5870' }}>{h.on ?? ''} · {h.price ? money(h.price) : '—'}</span></div>)
-          : <p style={{ color: '#5c5870', margin: '6px 0 0' }}>No earlier sales on record.</p>}
+        {history.length ? history.map((h, i) => <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #f3f4f6' }}><span>{h.status === 'sold' ? 'Sold' : h.status}</span><span style={{ color: '#4b5563' }}>{h.on ?? ''} · {h.price ? money(h.price) : '—'}</span></div>)
+          : <p style={{ color: '#4b5563', margin: '6px 0 0' }}>No earlier sales on record.</p>}
       </section>
-      <a href="/home/ask" style={{ minHeight: 54, borderRadius: 16, background: '#d1006f', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', fontWeight: 500 }}>Ask about this home</a>
-      <p style={{ margin: 0, fontSize: 12, color: '#5c5870' }}>Listing courtesy of {l.listing_brokerage ?? 'the listing brokerage'}. Sold information shown to registered clients for personal use only. Deemed reliable but not guaranteed.</p>
+      <a href="/home/ask" style={{ minHeight: 54, borderRadius: 8, background: '#030712', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', fontWeight: 500 }}>Ask about this home</a>
+      <p style={{ margin: 0, fontSize: 12, color: '#4b5563' }}>Listing courtesy of {l.listing_brokerage ?? 'the listing brokerage'}. Sold information shown to registered clients for personal use only. Deemed reliable but not guaranteed.</p>
     </main>
   );
 }

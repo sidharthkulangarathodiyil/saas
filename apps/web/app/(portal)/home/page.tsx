@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { Search, MessageCircle, Sparkles } from 'lucide-react';
 import { getPool, withOrg } from '@keyline/db';
 import { auth } from '@/lib/auth';
+import { trackPortal } from '@/lib/track';
 import { Orb } from '@/components/keyline/orb';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,7 @@ export default async function HomeownerHome() {
       <p className="text-[17px] text-muted-foreground">Your agent checks each new account, usually the same day. We'll email you when your report is ready.</p>
     </Shell>);
 
+  await trackPortal(acct.org_id, acct.contact_id, '/home');
   const d = await withOrg(acct.org_id, async (tx) => (await tx.query<{ first_name: string | null; address_line: string | null; unit: string | null; city: string | null;
       low: string | null; mid: string | null; high: string | null; as_of: string | null; comps: number | null; agent: string | null; prev_mid: string | null }>(
     `select c.first_name, p.address_line, p.unit, p.city, v.low, v.mid, v.high, v.as_of::text, (v.inputs->>'compsUsed')::int as comps,

@@ -5,22 +5,22 @@ import { cn } from '@/lib/utils';
 
 /** One `primary` per screen (Easy-UX rule 1). Everything else is `secondary`, `ghost` or `link`. */
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-[background-color,box-shadow,transform] duration-150 ease-out active:scale-[0.98] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        primary: 'bg-primary text-primary-foreground shadow-primary hover:bg-[var(--primary-hover)]',
-        secondary: 'bg-card text-foreground ring-1 ring-inset ring-border hover:bg-muted',
+        primary: 'bg-primary text-primary-foreground shadow-xs hover:bg-[var(--primary-hover)]',
+        secondary: 'bg-card text-foreground shadow-xs ring-1 ring-inset ring-border hover:bg-muted',
         dark: 'bg-foreground text-background hover:bg-foreground/90',
-        ghost: 'text-foreground hover:bg-secondary',
-        link: 'text-violet underline-offset-4 hover:underline',
+        ghost: 'text-foreground hover:bg-muted',
+        link: 'text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground',
         danger: 'bg-destructive text-white hover:bg-destructive/90',
       },
       size: {
-        lg: 'h-14 rounded-md px-7 text-base',      // main actions, 56px
-        md: 'h-12 rounded-md px-5 text-[15px]',    // secondary actions, 48px
-        sm: 'h-10 rounded-sm px-4 text-sm',
-        icon: 'size-12 rounded-md',
+        lg: 'h-11 px-6 text-[15px]',              // main actions, 44px
+        md: 'h-10 px-4 text-sm',                  // secondary actions, 40px
+        sm: 'h-9 px-3 text-sm',
+        icon: 'size-10',
       },
       block: { true: 'w-full' },
     },

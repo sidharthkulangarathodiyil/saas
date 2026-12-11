@@ -40,7 +40,7 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
           </div>
           <div className="grid gap-2">
             <div className="flex justify-between text-sm"><span className="text-white/70">Homes used</span><span>{Number(s.homes).toLocaleString('en-CA')} / {s.home_limit.toLocaleString('en-CA')}</span></div>
-            <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, (Number(s.homes) / Math.max(1, s.home_limit)) * 100)}%` }} /></div>
+            <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-white" style={{ width: `${Math.min(100, (Number(s.homes) / Math.max(1, s.home_limit)) * 100)}%` }} /></div>
           </div>
           <form action={openPortal}><Button className="bg-white text-foreground hover:bg-white/90">Manage billing, receipts or cancel</Button></form>
         </section>

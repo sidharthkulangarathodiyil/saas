@@ -1,6 +1,6 @@
 /** Me: who you're signed in as, and the way to your team, billing and compliance. */
 import { headers } from 'next/headers';
-import { Users, CreditCard, ShieldCheck, ChevronRight, Database } from 'lucide-react';
+import { Users, CreditCard, ShieldCheck, ChevronRight, Database, KeyRound } from 'lucide-react';
 import { auth } from '@/lib/auth';
 import { requireActor } from '@/lib/session';
 import { Page } from '@/components/keyline/page';
@@ -11,6 +11,7 @@ const LINKS = [
   { href: '/me/data', icon: Database, label: 'TREB data', line: 'Connect your PropTx agreements' },
   { href: '/me/team', icon: Users, label: 'Your team', line: 'Invite agents, assistants and viewers' },
   { href: '/me/billing', icon: CreditCard, label: 'Plan and billing', line: 'Your plan, receipts and card' },
+  { href: '/me/security', icon: KeyRound, label: 'Security', line: '2-step verification for signing in' },
   { href: '/settings/compliance', icon: ShieldCheck, label: 'Compliance', line: 'Your email footer and the rules we follow' },
 ] as const;
 

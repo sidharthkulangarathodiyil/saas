@@ -1,11 +1,15 @@
 /*
  * Keyline design tokens: the ONLY place colours, radii, shadows and type are defined.
  * shadcn/ui components read these variables, so every screen matches. Do not hard-code hex values in components.
+ *
+ * Theme: Shadcn Space (github.com/shadcnspace/shadcnspace, MIT): neutral slate ink on white, hairline borders,
+ * 8px radius, flat cards, one ink primary. Keyline-only names (violet, orange, ink, rail, brand) are kept as
+ * aliases onto this palette so every older screen follows the theme without its own colours.
  */
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-poppins), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -37,62 +41,61 @@
   --color-rail: var(--rail);
   --color-ink: var(--ink);
 
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
 
-  --shadow-card: 0 1px 2px rgb(59 10 87 / 0.05), 0 8px 24px rgb(59 10 87 / 0.06);
-  --shadow-lift: 0 1px 2px rgb(59 10 87 / 0.05), 0 20px 48px rgb(59 10 87 / 0.08);
-  --shadow-primary: 0 10px 24px rgb(209 0 111 / 0.22);
-  --shadow-window: 0 2px 4px rgb(59 10 87 / 0.04), 0 40px 80px -20px rgb(59 10 87 / 0.14);
+  /* Flat: a hairline border does the work, shadows only hint at depth. */
+  --shadow-card: 0 0 0 1px var(--border), 0 1px 2px rgb(15 23 42 / 0.04);
+  --shadow-lift: 0 0 0 1px var(--border), 0 4px 12px rgb(15 23 42 / 0.08);
+  --shadow-primary: none;
+  --shadow-window: 0 0 0 1px var(--border);
 }
 
 :root {
-  --background: #fbfaff;
-  --foreground: #14121f;
+  --background: #ffffff;
+  --foreground: #030712;         /* Shadcn Space ink, oklch(0.13 0.027 262) */
   --card: #ffffff;
-  --primary: #d1006f;            /* magenta: ONE primary action per screen */
-  --primary-hover: #8a0050;
-  --primary-foreground: #ffffff;
-  --secondary: #f3efff;          /* lavender surfaces, selected states */
-  --muted: #f7f5fc;
-  --muted-foreground: #5c5870;   /* 4.5:1+ on white */
-  --accent: #efebf8;
-  --border: #e6e1f0;
-  --ring: #6d3ff2;               /* violet focus ring everywhere */
-  --violet: #6d3ff2;
-  --orange: #ff6b2c;
-  --destructive: #a3122e;
-  --danger-soft: #fdecef;
-  --success: #0b5e41;
-  --success-soft: #e8f7f0;
-  --warning: #8a4b00;
-  --warning-soft: #fff4e5;
-  /* Studio frame: warm-tinted neutrals, never flat grey */
-  --canvas: #f1eef5;            /* page behind the window */
-  --window: #f8f6fb;            /* the rounded window */
-  --rail: #fdf3f7;              /* blush rail, like the reference's peach column */
-  --ink: #17121f;               /* dark focal surfaces + active pill */
-  --brand-gradient: linear-gradient(135deg, #ff6b2c 0%, #d1006f 55%, #6d3ff2 100%);
+  --primary: #030712;            /* ink: ONE primary action per screen */
+  --primary-hover: #1f2937;
+  --primary-foreground: #f9fafb;
+  --secondary: #f3f4f6;
+  --muted: #f3f4f6;
+  --muted-foreground: #4b5563;   /* 7:1 on white */
+  --accent: #f3f4f6;
+  --border: #e5e7eb;
+  --ring: #9ca3af;
+  --destructive: #dc2626;
+  --danger-soft: #fef2f2;
+  --success: #15803d;
+  --success-soft: #f0fdf4;
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+  /* Keyline aliases onto the same palette (older screens use these names). */
+  --violet: #111827;             /* icons and links: ink, not a second accent colour */
+  --orange: #d97706;             /* the one small highlight (e.g. "Your next move" spark) */
+  --canvas: #f9fafb;
+  --window: #ffffff;
+  --rail: #f9fafb;               /* sidebar / side panels */
+  --ink: #030712;                /* dark focal surface + active pill */
+  --brand-gradient: linear-gradient(var(--primary), var(--primary));   /* solid ink, no gradient */
 }
 
-/* Gradient is reserved for the ONE hero action / progress per screen. */
+/* Kept for older screens: now the solid ink primary. */
 @utility bg-brand { background-image: var(--brand-gradient); }
-@utility text-brand { background-image: var(--brand-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
-/* Dark focal panel (reference: the black menu column). Use at most one per screen. */
-@utility panel-ink {
-  background: radial-gradient(120% 80% at 100% 0%, rgb(255 107 44 / 0.18), transparent 60%), var(--ink);
-  color: #fff; border-radius: var(--radius-xl); box-shadow: var(--shadow-lift);
-}
+@utility text-brand { color: var(--foreground); }
+/* The one dark focal card per screen (Today's next move). Flat ink, no glow. */
+@utility panel-ink { background: var(--ink); color: #fff; border-radius: var(--radius-xl); }
 /* Keyboard hint chip: ⌘K */
-@utility kbd { display:inline-flex; align-items:center; gap:2px; border-radius:8px; padding:2px 6px; font-size:12px; font-weight:500; background: var(--muted); color: var(--muted-foreground); box-shadow: inset 0 -1px 0 var(--border); }
+@utility kbd { display:inline-flex; align-items:center; gap:2px; border-radius:var(--radius-sm); padding:2px 6px; font-size:12px; font-weight:500; background: var(--muted); color: var(--muted-foreground); box-shadow: inset 0 0 0 1px var(--border); }
 
 @layer base {
   * { @apply border-border; }
-  html { -webkit-font-smoothing: antialiased; }
+  html { -webkit-font-smoothing: antialiased; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
   body { @apply bg-background text-foreground font-sans text-base; }
-  :focus-visible { @apply outline-3 outline-ring outline-offset-2; }
+  :focus-visible { @apply outline-2 outline-ring outline-offset-2; }
+  a.text-violet, .text-violet a { text-decoration-line: underline; text-underline-offset: 3px; text-decoration-color: var(--border); }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
@@ -112,7 +115,7 @@
   .kl-rise > *:nth-child(6) { animation-delay: 250ms } .kl-rise > *:nth-child(n+7) { animation-delay: 300ms }
   /* Interactive things respond the same way everywhere. */
   a, button, summary, [role='radio'], input, select, textarea { transition: color 150ms ease, background-color 150ms ease, box-shadow 200ms ease, transform 150ms ease, opacity 150ms ease; }
-  button:not(:disabled):active, a[class*='rounded-full']:active { transform: scale(0.97); }
+  button:not(:disabled):active, a[class*='rounded-md']:active { transform: scale(0.97); }
   details[open] > summary ~ * { animation: kl-rise 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
   html { scroll-behavior: smooth; }
 }

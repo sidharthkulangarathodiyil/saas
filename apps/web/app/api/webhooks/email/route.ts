@@ -1,5 +1,5 @@
 /**
- * Postmark webhooks: bounces and spam complaints. A hard bounce or a complaint stops email to that person
+ * Postmark webhooks: opens, clicks, bounces and spam complaints. Opens and clicks feed the engagement signals. A hard bounce or a complaint stops email to that person
  * at once, and complaints count toward the agent's sending health (auto-pause above 0.1%).
  * Protect with Basic auth in the webhook URL: https://user:pass@app.keyline.ca/api/webhooks/email
  */
@@ -16,7 +16,12 @@ function authorized(req: Request): boolean {
 
 export async function POST(req: Request) {
   if (!authorized(req)) return new Response('unauthorized', { status: 401 });
-  const e = (await req.json().catch(() => ({}))) as { RecordType?: string; Type?: string; MessageID?: string };
+  const e = (await req.json().catch(() => ({}))) as { RecordType?: string; Type?: string; MessageID?: string; ReceivedAt?: string; OriginalLink?: string };
+  if ((e.RecordType === 'Open' || e.RecordType === 'Click') && e.MessageID) {
+    const at = e.ReceivedAt && !Number.isNaN(Date.parse(e.ReceivedAt)) ? new Date(e.ReceivedAt) : new Date();
+    await getPool().query('select record_email_engagement($1, $2, $3, $4)', [e.MessageID, e.RecordType === 'Open' ? 'open' : 'click', at, e.OriginalLink ?? null]);
+    return new Response('ok');
+  }
   const isComplaint = e.RecordType === 'SpamComplaint';
   const isHardBounce = e.RecordType === 'Bounce' && (e.Type === 'HardBounce' || e.Type === 'BadEmailAddress');
   if (!isComplaint && !isHardBounce || !e.MessageID) return new Response('ignored');

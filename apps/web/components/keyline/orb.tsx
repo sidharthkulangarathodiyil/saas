@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { cn } from '@/lib/utils';
 
 /**
- * The Keyline orb: magenta core, orange from the lower left, violet from the upper right.
+ * The Keyline orb: a neutral ink sphere with an off-centre highlight (Shadcn Space theme), so a spin still reads.
  * One component everywhere (logo mark, empty states, "Keyline drafted this"), so it always matches.
  * Swap the gradient for the generated PNG/Lottie later without touching screens.
  */
@@ -15,8 +15,8 @@ export function Orb({ size = 40, breathe = false, mood = 'calm', className }: { 
       className={cn('inline-block shrink-0 rounded-full', className)}
       style={{
         width: size, height: size,
-        background: 'radial-gradient(55% 55% at 28% 78%, rgb(255 138 61 / .95) 0%, rgb(255 107 44 / 0) 100%), radial-gradient(60% 60% at 82% 30%, rgb(109 63 242 / .95) 0%, rgb(109 63 242 / 0) 100%), radial-gradient(70% 70% at 50% 45%, #e6007e 0%, #b8006a 100%)',
-        boxShadow: size >= 64 ? 'inset -8px -10px 22px rgb(59 10 87 / .35), inset 8px 8px 18px rgb(255 255 255 / .35)' : undefined,
+        background: 'radial-gradient(65% 65% at 30% 28%, #6b7280 0%, #1f2937 45%, #030712 100%)',
+        boxShadow: size >= 64 ? 'inset -6px -8px 18px rgb(0 0 0 / .35), inset 6px 6px 14px rgb(255 255 255 / .18)' : undefined,
       }}
       animate={reduce ? undefined
         : mood === 'thinking' ? { rotate: 360, scale: [1, 0.96, 1] }

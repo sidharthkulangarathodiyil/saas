@@ -11,7 +11,7 @@ import { auth } from '@/lib/auth';
 
 const PROVINCES = ['AB','BC','MB','NB','NL','NS','NT','NU','ON','PE','QC','SK','YT'] as const;
 // Handles become the VOW website path (keyline.ca/<handle>) and can't change later.
-const RESERVED = new Set(['app','api','admin','sign-in','sign-up','onboarding','pricing','legal','h','q','u','unsubscribe','broker','help','www','home','approvals','today','people','send','me','inbox','contacts','settings','radar','mail','equity','consent','invite','unsubscribe']);
+const RESERVED = new Set(['app','api','admin','sign-in','sign-up','onboarding','pricing','legal','h','q','u','unsubscribe','broker','help','www','home','approvals','today','people','send','me','inbox','contacts','settings','radar','mail','equity','consent','invite','unsubscribe','forgot-password','reset-password','staff-2fa','print','pass','p','invite']);
 
 const Input = z.object({
   fullName: z.string().trim().min(2).max(80),

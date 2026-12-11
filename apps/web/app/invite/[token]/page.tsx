@@ -22,11 +22,11 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   if (result.ok) redirect('/today');
 
   return (
-    <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', fontFamily: 'Poppins, system-ui, sans-serif', padding: 24 }}>
+    <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', fontFamily: 'Inter, system-ui, sans-serif', padding: 24 }}>
       <div style={{ maxWidth: 420, display: 'grid', gap: 12 }}>
         <h1 style={{ margin: 0, fontSize: 26, fontWeight: 600 }}>Can't join yet</h1>
-        <p style={{ margin: 0, color: '#5c5870' }}>{MESSAGES[result.reason]}</p>
-        <a href="/today" style={{ color: '#6d3ff2', fontWeight: 500 }}>Go to Keyline</a>
+        <p style={{ margin: 0, color: '#4b5563' }}>{MESSAGES[result.reason]}</p>
+        <a href="/today" style={{ color: '#111827', fontWeight: 500 }}>Go to Keyline</a>
       </div>
     </main>
   );

@@ -54,19 +54,19 @@ export default async function Accurate() {
   if (!d) redirect('/home/add');
   const next = nextQuestions(d.facts, 0, 1)[0];
   return (
-    <main style={{ maxWidth: 520, margin: '0 auto', padding: '40px 22px', fontFamily: 'Poppins, system-ui, sans-serif', color: '#14121f', display: 'grid', gap: 16 }}>
-      <a href="/home" style={{ color: '#6d3ff2', textDecoration: 'none', fontWeight: 500 }}>← My home</a>
+    <main style={{ maxWidth: 520, margin: '0 auto', padding: '40px 22px', fontFamily: 'Inter, system-ui, sans-serif', color: '#030712', display: 'grid', gap: 16 }}>
+      <a href="/home" style={{ color: '#111827', textDecoration: 'none', fontWeight: 500 }}>← My home</a>
       {next ? (
         <form action={answer} style={{ display: 'grid', gap: 12 }}>
           <h1 style={{ margin: 0, fontSize: 26 }}>{Q[next].text}</h1>
           <input type="hidden" name="key" value={next} />
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             {Q[next].options.map(([v, l]) => (
-              <button key={v} name="value" value={v} style={{ minHeight: 52, borderRadius: 14, border: '1.5px solid #e6e1f0', background: '#fff', font: '500 15px Poppins, sans-serif', cursor: 'pointer' }}>{l}</button>))}
+              <button key={v} name="value" value={v} style={{ minHeight: 52, borderRadius: 8, border: '1px solid #e5e7eb', background: '#fff', font: '500 15px Inter, sans-serif', cursor: 'pointer' }}>{l}</button>))}
           </div>
-          <p style={{ margin: 0, color: '#5c5870', fontSize: 14 }}>Your answers update your value and go to your agent.</p>
+          <p style={{ margin: 0, color: '#4b5563', fontSize: 14 }}>Your answers update your value and go to your agent.</p>
         </form>
-      ) : (<><h1 style={{ margin: 0, fontSize: 26 }}>All done ✓</h1><p style={{ color: '#5c5870' }}>Your value updates within a few minutes.</p><a href="/home" style={{ color: '#6d3ff2' }}>Back to my home</a></>)}
+      ) : (<><h1 style={{ margin: 0, fontSize: 26 }}>All done ✓</h1><p style={{ color: '#4b5563' }}>Your value updates within a few minutes.</p><a href="/home" style={{ color: '#111827' }}>Back to my home</a></>)}
     </main>
   );
 }

@@ -72,10 +72,15 @@ function weightedQuantile(values: number[], weights: number[], q: number): numbe
   return idx[idx.length - 1]![0];
 }
 
+/** One sale that went into the value: where it sits in input.sales, how far, how old, how much it counted. */
+export interface CompDetail { index: number; km: number; months: number; weight: number; implied: number }
+
 export interface CompsResult {
   valuation: Valuation | null;
   compsUsed: number;
   stage: { radiusKm: number; months: number } | null;
+  /** The sales used, strongest first. Empty when no value could be worked out. */
+  comps: CompDetail[];
 }
 
 export function compsValuation(input: CompsInput): CompsResult {
@@ -88,9 +93,10 @@ export function compsValuation(input: CompsInput): CompsResult {
 
   for (const stage of stages) {
     const picked = input.sales
-      .filter((s) => s.propertyType === subject.propertyType && s.soldPrice > 0)
-      .map((s) => ({
-        s,
+      .map((s, index) => ({ s, index }))
+      .filter(({ s }) => s.propertyType === subject.propertyType && s.soldPrice > 0)
+      .map(({ s, index }) => ({
+        s, index,
         km: haversineKm(subject.latitude, subject.longitude, s.latitude, s.longitude),
         months: monthsBetween(parseISODate(s.closingDate), asOfDate),
       }))
@@ -119,9 +125,12 @@ export function compsValuation(input: CompsInput): CompsResult {
     const dispersion = (q3 - q1) / mid;
     const confidenceScore = Math.max(0.1, Math.min(1, rows.length / 8) * (1 - Math.min(dispersion, 0.5)));
 
+    const comps = rows.map((c, i) => ({ index: c.index, km: Math.round(c.km * 100) / 100, months: c.months, weight: weights[i]!, implied: implied[i]! }))
+      .sort((a, b) => b.weight - a.weight);
     return {
       compsUsed: rows.length,
       stage,
+      comps,
       valuation: {
         low: mid * (1 - halfWidth),
         mid,
@@ -134,5 +143,30 @@ export function compsValuation(input: CompsInput): CompsResult {
       },
     };
   }
-  return { valuation: null, compsUsed: 0, stage: null };
+  return { valuation: null, compsUsed: 0, stage: null, comps: [] };
+}
+
+/**
+ * Why a sale is a good comparable, in plain words, from facts only (no guessing):
+ * "Same street · 0.1 km away · sold 2 months ago · 3 beds, like this home · 1,650 sq ft vs 1,700".
+ */
+export function whyComp(subject: { streetName?: string | null; beds: number | null; sqft: number | null },
+  sale: { streetName?: string | null; beds: number | null; sqft: number | null }, km: number, months: number): string {
+  const parts: string[] = [];
+  const street = (x?: string | null) => (x ?? '').toLowerCase().replace(/\b(street|st|avenue|ave|road|rd|boulevard|blvd|drive|dr|crescent|cres)\b\.?/g, '').trim();
+  if (subject.streetName && sale.streetName && street(subject.streetName) === street(sale.streetName)) parts.push('Same street');
+  parts.push(km < 0.1 ? 'Next door' : `${km.toFixed(1)} km away`);
+  parts.push(months < 1 ? 'sold this month' : `sold ${months} ${months === 1 ? 'month' : 'months'} ago`);
+  if (subject.beds != null && sale.beds != null) parts.push(sale.beds === subject.beds ? `${sale.beds} beds, like this home` : `${sale.beds} beds vs ${subject.beds}`);
+  if (subject.sqft != null && sale.sqft != null) {
+    const d = Math.abs(sale.sqft - subject.sqft) / subject.sqft;
+    parts.push(d <= 0.05 ? 'about the same size' : `${sale.sqft.toLocaleString('en-CA')} sq ft vs ${subject.sqft.toLocaleString('en-CA')}`);
+  }
+  return parts.join(' · ');
+}
+
+/** How strong a comparable is, for a label: top third of the weights is "Strong match", and so on. */
+export function compStrength(weight: number, best: number): 'strong' | 'good' | 'weak' {
+  const r = best > 0 ? weight / best : 0;
+  return r >= 0.66 ? 'strong' : r >= 0.33 ? 'good' : 'weak';
 }

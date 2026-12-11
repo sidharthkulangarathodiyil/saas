@@ -52,7 +52,7 @@ export async function runListingAlerts(db: pg.Pool): Promise<number> {
       headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Postmark-Server-Token': token },
       body: JSON.stringify({
         From: `"${s.agent.replace(/["\\\r\n<>]/g, '')}" <${process.env.REPORT_EMAIL_FROM_LOCAL ?? 'reports'}@${process.env.REPORT_EMAIL_DOMAIN ?? 'mail.keyline.ca'}>`,
-        ReplyTo: s.agent_email, To: s.email, Subject: e.subject, HtmlBody: e.html, TextBody: e.text, MessageStream: process.env.REPORT_EMAIL_STREAM ?? 'broadcast',
+        ReplyTo: s.agent_email, To: s.email, Subject: e.subject, HtmlBody: e.html, TextBody: e.text, MessageStream: process.env.REPORT_EMAIL_STREAM ?? 'broadcast', TrackOpens: true, TrackLinks: 'HtmlOnly',
         Headers: [{ Name: 'List-Unsubscribe', Value: `<${base}/u/${unsub}>` }, { Name: 'List-Unsubscribe-Post', Value: 'List-Unsubscribe=One-Click' }],
       }),
     }).then((r) => { if (!r.ok && r.status >= 500) throw new Error(`Postmark HTTP ${r.status}`); return r; }), db);
