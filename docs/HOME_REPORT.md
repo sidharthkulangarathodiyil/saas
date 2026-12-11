@@ -10,6 +10,10 @@ Brokerages and agents pay to send homeowners one clear, branded valuation and ma
 - The agent landing screen puts a sample report and delivery counts first. The previous client signals screen remains at `/today/signals`.
 - Auth screens show a clearly labelled sample report in place of the call dashboard. Authentication itself is unchanged.
 
+## Visual direction
+
+Keep app chrome white and neutral. Use one cinematic focal panel with directional light, restrained shadows, a custom architectural line graphic, and motion tied to the report. Keep navigation and filters flat, without capsule tabs. Honour reduced-motion preferences. For people, properties and testimonials, use authentic approved photography; never manufacture a client or use unrelated imagery as the subject property. Use original SVG and selective 3D only for abstract graphics.
+
 ## What still needs to ship
 
 1. Agent flow: add a homeowner, verify the address and owner, record consent and channel preference, then preview the first report. The agent list should show only ready, needs review, due, and sent.
