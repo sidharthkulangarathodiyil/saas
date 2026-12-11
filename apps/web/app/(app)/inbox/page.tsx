@@ -51,7 +51,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           </div>
           <p className="whitespace-pre-wrap text-base text-foreground/85">{m.body || '(no message)'}</p>
           <div className="flex flex-wrap gap-3">
-            {m.contact_id ? <Button asChild variant="dark" size="md"><a href={`/contacts/${m.contact_id}`}>Open and reply</a></Button> : null}
+            {m.contact_id ? <Button asChild variant="dark" size="md"><a href={`/contacts/${m.contact_id}?do=reply`}>Reply</a></Button> : null}
             <form action={markHandled}>
               <input type="hidden" name="id" value={m.id} />
               <Button variant="secondary" size="md"><Check />Mark as handled</Button>

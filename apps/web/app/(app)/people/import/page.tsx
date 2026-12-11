@@ -42,7 +42,7 @@ export default function ImportPage() {
                   <span className="grid size-14 place-items-center rounded-full bg-card shadow-card"><FileSpreadsheet className="size-6 text-violet" /></span>
                   <span className="font-medium">Choose a CSV file</span>
                   <span className="max-w-sm text-sm text-muted-foreground">From your CRM or a spreadsheet. We read names, emails, phones, addresses and closing dates.</span>
-                  <input type="file" name="file" accept=".csv,text/csv" required className="mt-2 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-2 file:text-white" />
+                  <input type="file" name="file" accept=".csv,text/csv" required className="mt-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-ink file:px-4 file:py-2 file:text-white" />
                 </label>
                 {state.step === 'error' ? <p role="alert" className="text-destructive">{state.message}</p> : null}
                 <Button variant="primary" size="lg" disabled={pending}>{pending ? 'Reading…' : 'Import'}</Button>

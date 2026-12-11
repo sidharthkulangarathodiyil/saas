@@ -16,17 +16,17 @@ async function add(form: FormData) {
 export default async function AddHome({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   await requireHomeowner('/home/add');
   const { e } = await searchParams;
-  const input = { font: '400 16px Poppins, sans-serif', padding: '14px 16px', borderRadius: 14, border: '1.5px solid #e6e1f0' } as const;
+  const input = { font: '400 16px Inter, sans-serif', padding: '14px 16px', borderRadius: 8, border: '1px solid #e5e7eb' } as const;
   return (
-    <main style={{ maxWidth: 520, margin: '0 auto', padding: '40px 22px', fontFamily: 'Poppins, system-ui, sans-serif', color: '#14121f', display: 'grid', gap: 16 }}>
+    <main style={{ maxWidth: 520, margin: '0 auto', padding: '40px 22px', fontFamily: 'Inter, system-ui, sans-serif', color: '#030712', display: 'grid', gap: 16 }}>
       <h1 style={{ margin: 0, fontSize: 28 }}>Which home?</h1>
       <form action={add} style={{ display: 'grid', gap: 12 }}>
         <input name="line" placeholder="Street address, city" autoComplete="street-address" required style={input} />
         <input name="unit" placeholder="Unit or suite (if any)" style={input} />
-        {e ? <p role="alert" style={{ margin: 0, color: '#a3122e' }}>Enter your full street address.</p> : null}
-        <button style={{ minHeight: 56, borderRadius: 16, border: 0, background: '#d1006f', color: '#fff', font: '500 16px Poppins, sans-serif', cursor: 'pointer' }}>Find my home</button>
+        {e ? <p role="alert" style={{ margin: 0, color: '#dc2626' }}>Enter your full street address.</p> : null}
+        <button style={{ minHeight: 56, borderRadius: 8, border: 0, background: '#030712', color: '#fff', font: '500 16px Inter, sans-serif', cursor: 'pointer' }}>Find my home</button>
       </form>
-      <p style={{ margin: 0, color: '#5c5870', fontSize: 13 }}>Google address suggestions plug in here once your Maps key is set (Places Autocomplete).</p>
+      <p style={{ margin: 0, color: '#4b5563', fontSize: 13 }}>Google address suggestions plug in here once your Maps key is set (Places Autocomplete).</p>
     </main>
   );
 }

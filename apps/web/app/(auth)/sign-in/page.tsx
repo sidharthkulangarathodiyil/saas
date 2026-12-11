@@ -26,16 +26,17 @@ export default function SignInPage() {
 
   return (
     <AuthShell title="Welcome back">
-      <form onSubmit={onSubmit} style={{ display: 'grid', gap: 16 }}>
+      <form onSubmit={onSubmit} className="grid gap-4">
         <Field name="email" type="email" label="Email" autoComplete="email" required />
-        {mode === 'password' ? <Field name="password" type="password" label="Password" autoComplete="current-password" required /> : null}
+        {mode === 'password' ? <Field name="password" type="password" label="Password" autoComplete="current-password" required
+          hint={<a href="/forgot-password" className="font-medium text-violet hover:underline">Forgot your password?</a>} /> : null}
         {error ? <ErrorLine>{error}</ErrorLine> : null}
         <BigButton disabled={busy}>{busy ? 'One moment…' : mode === 'password' ? 'Sign in' : 'Email me a link'}</BigButton>
         <button type="button" onClick={() => setMode(mode === 'password' ? 'link' : 'password')}
-          style={{ background: 'none', border: 0, color: '#6d3ff2', font: '500 15px Poppins, sans-serif', cursor: 'pointer' }}>
+          className="text-[15px] font-medium text-violet hover:underline">
           {mode === 'password' ? 'Email me a sign-in link instead' : 'Use my password'}
         </button>
-        <p style={{ margin: 0, fontSize: 14, color: '#5c5870' }}>New to Keyline? <a href="/sign-up" style={{ color: '#6d3ff2', fontWeight: 500 }}>Start free</a></p>
+        <p className="m-0 text-sm text-muted-foreground">New to Keyline? <a href="/sign-up" className="font-medium text-violet hover:underline">Start free</a></p>
       </form>
     </AuthShell>
   );

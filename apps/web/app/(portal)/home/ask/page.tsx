@@ -18,13 +18,13 @@ export default async function Ask({ searchParams }: { searchParams: Promise<{ se
   await requireHomeowner('/home/ask');
   const { sent } = await searchParams;
   return (
-    <main style={{ maxWidth: 520, margin: '0 auto', padding: '40px 22px', fontFamily: 'Poppins, system-ui, sans-serif', color: '#14121f', display: 'grid', gap: 16 }}>
-      <a href="/home" style={{ color: '#6d3ff2', textDecoration: 'none', fontWeight: 500 }}>← My home</a>
-      {sent ? <><h1 style={{ margin: 0, fontSize: 26 }}>Sent ✓</h1><p style={{ color: '#5c5870' }}>Your agent will get back to you soon.</p></> : (
+    <main style={{ maxWidth: 520, margin: '0 auto', padding: '40px 22px', fontFamily: 'Inter, system-ui, sans-serif', color: '#030712', display: 'grid', gap: 16 }}>
+      <a href="/home" style={{ color: '#111827', textDecoration: 'none', fontWeight: 500 }}>← My home</a>
+      {sent ? <><h1 style={{ margin: 0, fontSize: 26 }}>Sent ✓</h1><p style={{ color: '#4b5563' }}>Your agent will get back to you soon.</p></> : (
         <form action={send} style={{ display: 'grid', gap: 12 }}>
           <h1 style={{ margin: 0, fontSize: 26 }}>Ask your agent</h1>
-          <textarea name="body" rows={5} required maxLength={2000} placeholder="Is now a good time to sell?" style={{ font: '400 16px Poppins, sans-serif', padding: 14, borderRadius: 14, border: '1.5px solid #e6e1f0' }} />
-          <button style={{ minHeight: 56, borderRadius: 16, border: 0, background: '#d1006f', color: '#fff', font: '500 16px Poppins, sans-serif', cursor: 'pointer' }}>Send</button>
+          <textarea name="body" rows={5} required maxLength={2000} placeholder="Is now a good time to sell?" style={{ font: '400 16px Inter, sans-serif', padding: 14, borderRadius: 8, border: '1px solid #e5e7eb' }} />
+          <button style={{ minHeight: 56, borderRadius: 8, border: 0, background: '#030712', color: '#fff', font: '500 16px Inter, sans-serif', cursor: 'pointer' }}>Send</button>
         </form>)}
     </main>
   );

@@ -69,7 +69,7 @@ export function RangeBar({ low, mid, high }: { low: number; mid: number; high: n
   const pct = high > low ? ((mid - low) / (high - low)) * 100 : 50;
   return (
     <div className="relative mt-3 h-2 rounded-full bg-accent" aria-hidden>
-      <motion.div className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-orange via-primary to-violet"
+      <motion.div className="absolute inset-y-0 left-0 rounded-full bg-primary"
         initial={reduce ? false : { width: 0 }} whileInView={{ width: '100%' }} viewport={{ once: true }} transition={{ duration: 0.7, ease: EASE }} />
       <motion.span className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-foreground shadow"
         style={{ left: `${pct}%` }} initial={reduce ? false : { scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.55, type: 'spring', stiffness: 400, damping: 18 }} />

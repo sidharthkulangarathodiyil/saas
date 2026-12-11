@@ -182,6 +182,9 @@ importers:
       '@types/node':
         specifier: ^22
         version: 22.20.7
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
       typescript:
         specifier: ^5.9.0
         version: 5.9.3

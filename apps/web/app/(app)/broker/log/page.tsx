@@ -16,7 +16,7 @@ export default async function BrokerLog({ searchParams }: { searchParams: Promis
         <div><h1 className={S.h1}>Compliance log</h1><p className={S.sub}>Every message, call and opt-out.</p></div>
         <a href={`/broker/log/export?k=${k}`} className={buttonVariants({ variant: 'primary' })}>Export for an audit</a>
       </header>
-      <nav className={S.nav}>{F.map(([v, l]) => <a key={v} href={`?k=${v}`} aria-current={k === v ? 'page' : undefined} className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${k === v ? 'bg-ink text-white' : 'bg-muted text-muted-foreground hover:text-foreground'}`}>{l}</a>)}</nav>
+      <nav className={S.nav}>{F.map(([v, l]) => <a key={v} href={`?k=${v}`} aria-current={k === v ? 'page' : undefined} className={`rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${k === v ? 'bg-ink text-white' : 'bg-muted text-muted-foreground hover:text-foreground'}`}>{l}</a>)}</nav>
       <section className={S.card}>
         <table className="w-full border-collapse">
           <thead><tr>{['When', 'Agent', 'What', 'Person', 'Detail'].map((h) => <th key={h} className={S.th}>{h}</th>)}</tr></thead>
