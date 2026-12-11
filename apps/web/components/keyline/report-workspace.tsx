@@ -1,7 +1,9 @@
 import { ArrowRight, ArrowUpRight, ClipboardCheck, House } from 'lucide-react';
 import type { SentReport } from './report-history';
 import { ReportAnalytics, type DailyReports } from './report-analytics';
+import { ReportPreviewSwitch } from './report-preview-switch';
 import { HomeownerOnboarding } from './homeowner-onboarding';
+import { sampleHomeReportEmail } from '@/lib/sample-home-report-email';
 import { sampleHomeReport } from '@/lib/sample-home-report';
 import styles from './report-workspace.module.css';
 
@@ -26,8 +28,7 @@ function HomeReportSheet() {
   const change = 100 * (estimate.mid / estimate.previous.mid - 1);
   const min = Math.min(...market.history.map(h => h.value)), max = Math.max(...market.history.map(h => h.value));
   const points = market.history.map((h, i) => [2 + i * 59, 47 - (h.value - min) / (max - min) * 33]);
-  return <section className={styles.preview} aria-labelledby="preview-heading">
-    <div className={styles.sheetHeading}><h2 id="preview-heading">Homeowner report</h2><span>Sample</span></div>
+  return <ReportPreviewSwitch emailHtml={sampleHomeReportEmail()}>
     <div className={styles.sheets}>
       <div className={styles.sheetBack} aria-hidden="true"><span>{month.format(date(estimate.previous.asOf))}</span></div>
       <article className={styles.sheet} aria-label="Sample report summary">
@@ -45,27 +46,27 @@ function HomeReportSheet() {
         <footer><span>Neighbourhood median sold price</span><span>Jun–Nov</span></footer>
       </article>
     </div>
-    <a className={styles.openReport} href="/report-preview">Open sample report <ArrowUpRight size={16} aria-hidden="true"/></a>
-  </section>;
+  </ReportPreviewSwitch>;
 }
 
 export function ReportWorkspace({ stats, pending, signupUrl, recent, reports, asOf, preview = false }: WorkspaceProps) {
   const approvalLink = preview ? '/sign-in?next=%2Fapprovals' : '/approvals';
   return <main className={styles.workspace}>
     <header className={styles.top}>
-      <div className={styles.topText}><p className={styles.brandLine}><span/>Client reporting</p><h1>Report desk</h1><p className={styles.workDate}>{longDate.format(date(asOf))}{preview ? ' · Sample workspace' : ''}</p></div>
+      <div className={styles.topText}><h1>Report desk</h1><p className={styles.workDate}>{longDate.format(date(asOf))}{preview ? ' · Sample workspace' : ''}</p></div>
       <div className={styles.topActions}>
         <a className={styles.mobilePreview} href="/report-preview">Sample report <ArrowUpRight size={14} aria-hidden="true"/></a>
-        <HomeownerOnboarding url={signupUrl} sample={preview} trigger/>
+        <HomeownerOnboarding url={signupUrl} sample={preview}/>
       </div>
     </header>
-    <ReportAnalytics days={recent} asOf={asOf} reports={reports} sample={preview} onboarding={<HomeownerOnboarding url={signupUrl} sample={preview}/>} approvals={<section className={styles.approvals} aria-labelledby="approvals-heading">
+    <ReportAnalytics days={recent} asOf={asOf} reports={reports} sample={preview} approvals={<section className={styles.approvals} aria-labelledby="approvals-heading">
       <div className={styles.reviewTitle}><span className={styles.reviewIcon}><ClipboardCheck size={19} strokeWidth={1.65} aria-hidden="true"/></span>
-        <div><p>Needs attention</p><h2 id="approvals-heading">Homeowner approvals</h2></div><span className={styles.queueCount} aria-label={`${stats.pending} waiting`}>{stats.pending}</span></div>
+        <div><h2 id="approvals-heading">Approvals</h2></div><span className={styles.queueCount} aria-label={`${stats.pending} waiting`}>{stats.pending}</span></div>
       {pending.length > 0 ? <ol className={styles.queue}>
         {pending.map(row => <li key={row.id}>
           <span aria-hidden="true">{row.name.trim().split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join('')}</span>
-          <div><strong>{row.name}</strong><time dateTime={row.since}>Signed up {dateShort.format(date(row.since))}</time></div>
+          <div><strong>{row.name}</strong><time dateTime={row.since}>{dateShort.format(date(row.since))}</time></div>
+          <a className={styles.queueLink} href={preview ? approvalLink : `${approvalLink}#approval-${encodeURIComponent(row.id)}`} aria-label={`Review ${row.name}`}><ArrowUpRight size={14} aria-hidden="true"/></a>
         </li>)}
       </ol> : <p className={styles.reviewCount}>No homeowners are waiting for review.</p>}
       <a className={styles.reviewLink} href={approvalLink}>{stats.pending ? `Review all ${stats.pending}` : 'Open approvals'} <ArrowRight size={15} aria-hidden="true"/></a>

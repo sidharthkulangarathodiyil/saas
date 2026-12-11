@@ -38,7 +38,7 @@ export default async function Approvals() {
       {rows.length ? (
         <Stagger className="grid gap-3">
           {rows.map((r) => (
-            <Card key={r.id} className="p-4">
+            <Card key={r.id} id={`approval-${r.id}`} tabIndex={-1} className="scroll-mt-20 p-4 target:ring-2 target:ring-primary/40">
               <form action={decide} className="flex flex-wrap items-center gap-3">
                 <input type="hidden" name="id" value={r.id} />
                 <span className="grid size-11 place-items-center rounded-full bg-secondary"><UserRound className="size-5 text-violet" /></span>

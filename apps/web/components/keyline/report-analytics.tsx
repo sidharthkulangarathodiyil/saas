@@ -6,7 +6,7 @@ import { LineChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent } from 'echarts/components';
 import { SVGRenderer } from 'echarts/renderers';
 import { MotionConfig, motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { ReportHistory, type SentReport } from './report-history';
 import styles from './report-workspace.module.css';
 
@@ -22,8 +22,8 @@ const sendFill = new graphic.LinearGradient(0, 0, 0, 1, [
 ]);
 const format = (day: string) => dateFormat.format(date(day));
 
-export function ReportAnalytics({ days, asOf, reports, sample, previewPanel, approvals, onboarding }: {
-  days: DailyReports[]; asOf: string; reports: SentReport[]; sample: boolean; previewPanel: ReactNode; approvals: ReactNode; onboarding: ReactNode;
+export function ReportAnalytics({ days, asOf, reports, sample, previewPanel, approvals }: {
+  days: DailyReports[]; asOf: string; reports: SentReport[]; sample: boolean; previewPanel: ReactNode; approvals: ReactNode;
 }) {
   const [range, setRange] = useState<7 | 30>(30);
   const [selected, setSelected] = useState('');
@@ -101,11 +101,10 @@ export function ReportAnalytics({ days, asOf, reports, sample, previewPanel, app
         <div ref={chartHost} className={styles.chartCanvas} aria-hidden="true"/>
         <div className={styles.chartFoot}><span><i className={styles.sentMark}/>Reports sent</span>
           <span title="An open may be recorded by the mail app and does not prove a report was read."><strong>{opened.toLocaleString('en-CA')}</strong> tracked opens</span>
-          {selected ? <button type="button" onClick={()=>setSelected('')}>{format(selected)} selected · Clear</button> : <span className={styles.chartNote}>Pick a date to filter history <ArrowUpRight size={12} aria-hidden="true"/></span>}
+          {selected ? <button type="button" onClick={()=>setSelected('')}>{format(selected)} selected · Clear</button> : null}
         </div>
       </section>
       <aside className={styles.side} aria-label="Homeowner report and approvals">{previewPanel}{approvals}</aside>
-      {onboarding}
       <ReportHistory reports={reports} sample={sample} selectedDay={selected} firstDay={firstDay} onSelectDay={setSelected}/>
     </div>
   </MotionConfig>;

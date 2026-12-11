@@ -23,4 +23,6 @@ Keep the homeowner report white and editorial. Scope the espresso-and-copper the
 
 No live client messages are needed to review this slice.
 
-The Report Desk adds a homeowner setup panel and dialog with the existing agent sign-up link or CSV import. It does not send invites. The right rail shows up to three pending homeowner approvals, scoped to the acting agent, and links to the existing review workflow.
+The Report Desk uses a homeowner setup dialog with the existing agent sign-up link or CSV import. It does not send invites. The right rail shows up to three pending homeowner approvals, scoped to the acting agent, and links to the existing review workflow.
+
+The dashboard exposes the same sample report as web or email. The email preview uses the production renderer with public demo data and never calls a mail provider. The only onboarding entry point is the Add homeowners dialog. Clicking a review row takes the agent to that request. Chart, rows and preview transitions respect reduced motion.
