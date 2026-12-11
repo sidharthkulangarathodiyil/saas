@@ -45,12 +45,12 @@ export async function runMonthlyReports(db: pg.Pool): Promise<number> {
     }
     const cap = ag.warmup_day !== null ? warmupCap(ag.warmup_day, PER_AGENT_PER_RUN) : PER_AGENT_PER_RUN;
     const people = (await db.query<{ id: string; first_name: string | null; email: string; created_at: Date; consents: ConsentEvent[] | null; withdrawals: WithdrawalEvent[] | null;
-      address: string | null; low: string | null; mid: string | null; high: string | null; comps: number | null; prev_mid: string | null; last_at: Date | null; every: number | null; search_area: string | null }>(
+      address: string | null; low: string | null; mid: string | null; high: string | null; comps: number | null; valuation_date: string | null; prev_mid: string | null; last_at: Date | null; every: number | null; search_area: string | null }>(
       `select c.id, c.first_name, c.email, c.created_at, c.report_every_months as every,
          (select area from saved_searches ss where ss.contact_id = c.id order by created_at desc limit 1) as search_area,
          (select json_agg(json_build_object('basis', basis, 'channel', channel, 'date', basis_date::text, 'contractInEffect', contract_in_effect)) from consents where contact_id = c.id) as consents,
          (select json_agg(json_build_object('channel', channel, 'date', requested_at::date::text)) from consent_withdrawals where contact_id = c.id) as withdrawals,
-         p.address_line || coalesce(' Unit ' || p.unit, '') as address, v.low, v.mid, v.high, (v.inputs->>'compsUsed')::int as comps, v2.mid as prev_mid,
+         p.address_line || coalesce(' Unit ' || p.unit, '') as address, v.low, v.mid, v.high, v.as_of::text as valuation_date, (v.inputs->>'compsUsed')::int as comps, v2.mid as prev_mid,
          (select max(sent_at) from reports_sent r where r.contact_id = c.id) as last_at
        from contacts c
        left join ownerships o on o.contact_id = c.id and o.ended_at is null
@@ -90,9 +90,9 @@ export async function runMonthlyReports(db: pg.Pool): Promise<number> {
       const email = renderHomeReport({
         firstName: p.first_name ?? 'there', agentName: ag.full_name, brokerageName: ag.brokerage_name, mailingAddress: ag.mailing_address, agentEmail: ag.email,
         address: p.address,
-        value: p.low && p.mid && p.high ? { low: Number(p.low), mid: Number(p.mid), high: Number(p.high), basis: `Based on ${p.comps ?? 'several'} similar homes sold nearby.` } : null,
+        value: p.low && p.mid && p.high ? { low: Number(p.low), mid: Number(p.mid), high: Number(p.high), basis: p.comps ? `Uses ${p.comps} comparable home sales.` : 'Automated home value estimate.' } : null,
         changePct: mid && p.prev_mid ? (mid - Number(p.prev_mid)) / Number(p.prev_mid) : null,
-        areaStory: null, portalUrl: `${base}/${ag.handle ?? ''}`, unsubscribeUrl: `${base}/u/${unsub}`, prefsUrl: `${base}/p/${unsub}`, monthLabel,
+        valuationDate: p.valuation_date ?? undefined, areaStory: null, portalUrl: `${base}/${ag.handle ?? ''}`, unsubscribeUrl: `${base}/u/${unsub}`, prefsUrl: `${base}/p/${unsub}`, monthLabel,
       });
       if (await send(ag, p.id, p.email, email, unsub, base, token, db, period)) sent++;
     }

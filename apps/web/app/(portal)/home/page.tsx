@@ -1,14 +1,12 @@
 /** Homeowner's own report. Pending accounts see a waiting screen; sold data only once approved (VOW). */
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { Search, MessageCircle, Sparkles } from 'lucide-react';
 import { getPool, withOrg } from '@keyline/db';
 import { auth } from '@/lib/auth';
 import { trackPortal } from '@/lib/track';
 import { Orb } from '@/components/keyline/orb';
-import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Money, MoneyRange, RangeBar, Reveal } from '@/components/keyline/motion';
+import { HomeValueReport } from '@/components/keyline/home-value-report';
 
 export default async function HomeownerHome() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -27,43 +25,29 @@ export default async function HomeownerHome() {
 
   await trackPortal(acct.org_id, acct.contact_id, '/home');
   const d = await withOrg(acct.org_id, async (tx) => (await tx.query<{ first_name: string | null; address_line: string | null; unit: string | null; city: string | null;
-      low: string | null; mid: string | null; high: string | null; as_of: string | null; comps: number | null; agent: string | null; prev_mid: string | null }>(
+      low: string | null; mid: string | null; high: string | null; as_of: string | null; comps: number | null; agent: string | null; brokerage: string | null; prev_mid: string | null; prev_as_of: string | null }>(
     `select c.first_name, p.address_line, p.unit, p.city, v.low, v.mid, v.high, v.as_of::text, (v.inputs->>'compsUsed')::int as comps,
             (select coalesce(full_name, email) from users where id = c.assigned_user_id) as agent,
-            (select mid from valuations v2 where v2.property_id = p.id and v2.as_of < v.as_of order by as_of desc limit 1) as prev_mid
-     from contacts c left join ownerships o on o.contact_id = c.id and o.ended_at is null left join properties p on p.id = o.property_id
+            org.brokerage_name as brokerage, prev.mid as prev_mid, prev.as_of::text as prev_as_of
+     from contacts c join organizations org on org.id = c.org_id left join ownerships o on o.contact_id = c.id and o.ended_at is null left join properties p on p.id = o.property_id
      left join lateral (select * from valuations where property_id = p.id order by as_of desc limit 1) v on true
+     left join lateral (select mid, as_of from valuations where property_id = p.id and as_of < v.as_of order by as_of desc limit 1) prev on true
      where c.id = $1 limit 1`, [acct.contact_id])).rows[0]);
-  const change = d?.mid && d.prev_mid ? (Number(d.mid) - Number(d.prev_mid)) / Number(d.prev_mid) : null;
+  if (!d?.address_line) return <Shell>
+    <h1 className="text-[28px] font-semibold">Which home is yours?</h1>
+    <Button asChild variant="primary" size="lg"><a href="/home/add">Add my home</a></Button>
+  </Shell>;
 
-  return (
-    <Shell>
-      <Reveal className="flex items-center gap-3"><Orb size={36} breathe /><span className="text-muted-foreground">Hi {d?.first_name ?? 'there'}</span></Reveal>
-      {d?.address_line ? (<>
-        <Reveal delay={0.05}><h1 className="text-[28px] font-semibold leading-9 tracking-tight">{d.unit ? `${d.unit}-` : ''}{d.address_line}, {d.city}</h1></Reveal>
-        {d.low && d.high && d.mid ? (
-          <Reveal delay={0.1}>
-            <Card className="grid gap-1 p-6">
-              <span className="text-sm text-muted-foreground">Likely worth</span>
-              <MoneyRange low={Number(d.low)} high={Number(d.high)} className="text-[30px] font-semibold tracking-tight tabular-nums" />
-              <RangeBar low={Number(d.low)} mid={Number(d.mid)} high={Number(d.high)} />
-              <span className="mt-3 text-sm text-muted-foreground">Most likely about <Money value={Number(d.mid)} className="font-medium text-foreground" />
-                {change !== null && Math.abs(change) >= 0.005 ? <span className={change > 0 ? 'text-success' : 'text-destructive'}> · {change > 0 ? '↑' : '↓'} {(Math.abs(change) * 100).toFixed(1)}% since last month</span> : null}</span>
-              <span className="text-[13px] text-muted-foreground">Based on {d.comps ?? 'several'} similar homes sold nearby, {d.as_of}. Not an appraisal.</span>
-            </Card>
-          </Reveal>
-        ) : <Reveal delay={0.1}><Card className="flex items-center gap-4 p-6"><Orb size={40} mood="thinking" /><p>Answer 3 quick questions and we'll work out your value.</p></Card></Reveal>}
-        <Reveal delay={0.15} className="grid gap-3">
-          <Button asChild variant="primary" size="lg" block><a href="/home/accurate"><Sparkles />Make it more accurate</a></Button>
-          <div className="grid grid-cols-2 gap-3">
-            <Button asChild variant="secondary" size="lg"><a href="/home/search"><Search />Homes for sale</a></Button>
-            <Button asChild variant="secondary" size="lg"><a href="/home/ask"><MessageCircle />Ask {d.agent?.split(' ')[0] ?? 'your agent'}</a></Button>
-          </div>
-        </Reveal>
-      </>) : (<>
-        <h1 className="text-[28px] font-semibold">Which home is yours?</h1>
-        <Button asChild variant="primary" size="lg"><a href="/home/add">Add my home</a></Button>
-      </>)}
-    </Shell>
-  );
+  return <HomeValueReport
+    address={d.unit ? `${d.unit}-${d.address_line}` : d.address_line}
+    locality={d.city ?? undefined}
+    agent={d.agent ?? 'Your agent'}
+    brokerage={d.brokerage ?? undefined}
+    estimate={d.low && d.mid && d.high && d.as_of ? {
+      low: Number(d.low), mid: Number(d.mid), high: Number(d.high), asOf: d.as_of, comps: d.comps ?? undefined,
+      previous: d.prev_mid && d.prev_as_of ? { mid: Number(d.prev_mid), asOf: d.prev_as_of } : undefined,
+    } : undefined}
+    agentHref="/home/ask"
+    detailsHref="/home/accurate"
+  />;
 }

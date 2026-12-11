@@ -27,3 +27,20 @@ test('home report: CASL footer, escaping, range and change', () => {
     assert.ok(part.includes('not an appraisal'));
   }
 });
+
+test('home report: dates the estimate and does not invent a range or change', () => {
+  const input = {
+    firstName: 'Priya', agentName: 'Alex Chen', brokerageName: 'Cedar & Co.', mailingAddress: '1 Main St',
+    agentEmail: 'alex@example.com', address: '24 Cedarfield Lane', value: { low: 1_420_000, mid: 1_485_000, high: 1_550_000, basis: 'Uses 8 comparable home sales.' },
+    changePct: .011, areaStory: null, portalUrl: 'https://example.com/home', unsubscribeUrl: 'https://example.com/u/t',
+    prefsUrl: 'https://example.com/p/t', monthLabel: 'December', valuationDate: '2026-12-01',
+  };
+  const valued = renderHomeReport(input);
+  assert.match(valued.html, /Estimate dated 2026-12-01/);
+  assert.match(valued.text, /since the previous estimate/);
+  const noEstimate = renderHomeReport({ ...input, value: null });
+  for (const part of [noEstimate.html, noEstimate.text]) {
+    assert.match(part, /reliable estimate is not available yet/);
+    assert.doesNotMatch(part, /\$1,485,000|1\.1%/);
+  }
+});

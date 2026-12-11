@@ -1,0 +1,19 @@
+# Keyline: the 30-day home report
+
+Brokerages and agents pay to send homeowners one clear, branded valuation and market update. The homeowner report is the product; the agent workspace exists to enroll a household and keep delivery healthy.
+
+## Report-first preview
+
+- `/report-preview` uses fictional data, with no auth, database, worker, or delivery provider involved.
+- Approved homeowners at `/home` see the same design using their existing tenant-scoped valuation history. They do not see the sample market data.
+- The monthly email renderer uses the same hierarchy, an inline-styled layout, and a text fallback. The existing send gate, opt-out links, and routing remain in place.
+- Auth screens show a clearly labelled sample report in place of the call dashboard. Authentication itself is unchanged.
+
+## What still needs to ship
+
+1. Agent flow: add a homeowner, verify the address and owner, record consent and channel preference, then preview the first report. The agent list should show only ready, needs review, due, and sent.
+2. Rollout: the existing worker reserves one slot per calendar month and sends via Postmark. For a true 30-day schedule, store the next due date per enrollment, reserve by enrollment and due date, and move the next due date only after confirmed delivery. Preserve deduplication on retries and gate every send again against current consent. A channel preference is not consent and is not permission to automatically fall back to another channel.
+3. SMS: send a short branded link rather than value or address in the message. Keep the report behind homeowner authorization or a separate, purpose-bound report token. Never reuse an opt-out token as the credential for a full report. Verify link expiry and provider callbacks in staging with synthetic contacts.
+4. Data: wire authorized local market aggregates separately from the homeowner's estimate history. Show the area, property type, period, source and a minimum sample check. Omit unavailable data instead of inventing it. Set the model's review threshold from validation against held-out sales, not a design choice; leave the current valuation algorithm unchanged until that evaluation is available.
+
+No live client messages are needed to review this slice.
