@@ -99,12 +99,24 @@ export async function runMonthlyReports(db: pg.Pool): Promise<number> {
         changePct: mid && p.prev_mid ? (mid - Number(p.prev_mid)) / Number(p.prev_mid) : null,
         areaStory: null, portalUrl: `${base}/${ag.handle ?? ''}`, unsubscribeUrl: `${base}/u/${unsub}`, prefsUrl: `${base}/p/${unsub}`, monthLabel,
         brandColor: ag.color, agentPhotoUrl: ag.photo, agentPhone: ag.phone, signOff: ag.sign_off,
-        ...reportSections({ firstName: p.first_name ?? 'there', valueMid: mid, ...(await loadReportExtras(db, p.id, ag.board)) }, toISODate(now)),
+        ...reportSections({ firstName: p.first_name ?? 'there', valueMid: mid, ...(await loadReportExtras(db, p.id, await vowAllowed(db, ag, p.id))) }, toISODate(now)),
       });
       if (await send(ag, p.id, p.email, email, unsub, base, token, db, period)) sent++;
     }
   }
   return sent;
+}
+
+/**
+ * Sold prices are VOW data: they may reach a homeowner only under a live VOW agreement for this agent (or the
+ * brokerage) AND when this homeowner registered, accepted the VOW terms and was approved by the agent.
+ * Otherwise the email leaves sold prices out (value, purchase gain and equity still go).
+ */
+async function vowAllowed(db: pg.Pool, ag: Agent, contactId: string): Promise<boolean> {
+  const r = await db.query<{ ok: boolean }>(
+    `select org_has_feed($1, 'vow', $2) and exists (select 1 from homeowner_accounts h where h.contact_id = $3 and h.status = 'approved'
+       and h.vow_terms_accepted_at is not null and h.vow_terms_accepted_at > now() - interval '90 days') as ok`, [ag.org_id, ag.user_id, contactId]);
+  return r.rows[0]?.ok === true;
 }
 
 /** Area = a postal FSA ("L5G") or a city name. Window in days back from today, sale transactions only. */

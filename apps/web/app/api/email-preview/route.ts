@@ -36,7 +36,9 @@ export async function GET(req: Request) {
     return renderHomeReport({ ...common, firstName: c.first_name ?? 'there', address: c.address,
       value: { low: Number(c.low), mid, high: Number(c.high), basis: `Based on ${c.comps ?? 'several'} similar homes sold nearby.` },
       changePct: c.prev ? (mid - Number(c.prev)) / Number(c.prev) : null,
-      ...reportSections({ firstName: c.first_name ?? 'there', valueMid: mid, ...(await loadReportExtras(tx, c.id, ag.board)) }, today) }).html;
+      ...reportSections({ firstName: c.first_name ?? 'there', valueMid: mid, ...(await loadReportExtras(tx, c.id, (await tx.query<{ ok: boolean }>(
+        `select org_has_feed($1, 'vow', $2) and exists (select 1 from homeowner_accounts h where h.contact_id = $3 and h.status = 'approved'
+           and h.vow_terms_accepted_at is not null and h.vow_terms_accepted_at > now() - interval '90 days') as ok`, [a.orgId, a.userId, c.id])).rows[0]?.ok === true)) }, today) }).html;
   });
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'x-robots-tag': 'noindex', 'content-security-policy': "default-src 'none'; img-src https: data:; style-src 'unsafe-inline'" } });
 }

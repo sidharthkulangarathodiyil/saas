@@ -1,7 +1,8 @@
 /**
  * The richer facts behind a client's monthly report and home profile: purchase, equity, nearby sales, key dates.
  * Shared by the worker (real sends) and the web preview so both show exactly the same numbers.
- * Nearby sales are board data: callers pass canSeeBoard = org_has_feed(...) for the agent.
+ * Nearby sales are board data. For the agent's own screens pass org_has_feed(org,'dla',agent). For anything a homeowner
+ * sees (email, portal) pass the VOW check: live VOW agreement AND this homeowner approved with current VOW terms.
  */
 import type pg from 'pg';
 
